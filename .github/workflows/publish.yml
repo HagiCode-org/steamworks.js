@@ -136,6 +136,8 @@ jobs:
           if-no-files-found: error
 
   build-mac:
+    # PAUSED (macOS): disabled for now. Remove this `if` (and restore `build-mac` in deploy `needs`) to re-enable.
+    if: ${{ false }}
     runs-on: macos-latest
 
     steps:
@@ -216,7 +218,8 @@ jobs:
     if: ${{ github.repository == 'HagiCode-org/steamworks.js' && github.event_name == 'push' }}
 
     runs-on: ubuntu-latest
-    needs: [build, build-mac]
+    # PAUSED (macOS): build-mac is not required while it is paused.
+    needs: [build]
     permissions:
       contents: read
       id-token: write
