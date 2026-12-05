@@ -37,6 +37,8 @@ export default defineConfig({
   base: "/",
   integrations: [
     starlight({
+      // hagilight-starlight 0.25.0 no longer injects a default logo; keep the HagiCode icon explicitly.
+      logo: { src: "@hagicode/hagilight-core/logo.png", alt: "HagiCode" },
       title: "steamworks.js",
       description: "Node.js and Electron bindings for the Steamworks SDK: Steam Workshop, achievements, stats, cloud, overlay and networking.",
       favicon: "https://cdn.jsdelivr.net/npm/@hagicode/hagilight-core@0.21.0/favicon.ico",
