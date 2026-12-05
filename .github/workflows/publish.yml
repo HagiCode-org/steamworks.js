@@ -281,7 +281,11 @@ jobs:
           echo "- Root directory:" && ls
           echo "- Dist directory:" && ls -R dist
 
+      # PAUSED (macOS): the macOS binaries are not built, so the prepack guard must not require them.
+      # Remove STEAMWORKS_PACK_SKIP_OSX when build-mac is re-enabled.
       - run: npm publish --tag ${{ steps.get_version.outputs.is_release == 'true' && 'latest' || 'dev' }}
+        env:
+          STEAMWORKS_PACK_SKIP_OSX: "1"
 
   cli-test:
     # Offline tests of the swjs CLI and the CLI package's file list. It runs on every event this workflow handles, pull
