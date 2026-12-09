@@ -77,6 +77,7 @@ Publishing is done by `.github/workflows/publish.yml`. Version rules come from t
 - Update `client.d.ts` and `index.d.ts` together with the Rust API.
 - Workshop language codes are Steam API names (`english`, `schinese`, `french`, ...), passed as `language` to `updateItem` (see the README "Workshop Multilingual Support" section).
 - Changing the submodule pointer requires the matching commit to be pushed to `HagiCode-org/steamworks-rs` first.
+- Git: workflow form `local-hub-source` (see `hagi:repo-workflow`). Commit on `main` and `git push origin main` to the NAS hub. `.gitea/workflows/sync-main.yml` relays `main` to GitHub (fast-forward only, on push and every 30 minutes). Never push to the GitHub remote directly, and never force-push.
 
 ## Gotchas
 
