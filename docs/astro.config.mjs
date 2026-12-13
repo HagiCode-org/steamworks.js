@@ -41,6 +41,8 @@ export default defineConfig({
       logo: { src: "@hagicode/hagilight-core/logo.png", alt: "HagiCode" },
       title: "steamworks.js",
       description: "Node.js and Electron bindings for the Steamworks SDK: Steam Workshop, achievements, stats, cloud, overlay and networking.",
+      // public/favicon.ico is the HagiCode icon shipped by @hagicode/hagilight-core; Starlight needs a local path here.
+      favicon: "/favicon.ico",
       defaultLocale: "root",
       locales: { root: hagilightLocales.root },
       customCss: ["./src/styles/site.css"],
