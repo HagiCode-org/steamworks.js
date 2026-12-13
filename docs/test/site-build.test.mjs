@@ -86,18 +86,16 @@ describe("built home page", () => {
     assert.ok(metadata && typeof metadata === "object");
   });
 
-  test("ships a custom 404 page with the shared shell", () => {
+  test("ships the unified Hagilight 404 redirect page", () => {
     requireBuild();
     const html = read("404.html");
-    assert.match(html, /header-links/);
-    assert.match(html, /hagilight-copyright/);
+    assert.match(html, /data-hagilight-not-found-page/);
+    assert.match(html, /data-hagilight-not-found/);
   });
 
-  test("the favicon is declared in the head of the home page and the 404 page", () => {
+  test("the favicon is declared in the head of the home page", () => {
     requireBuild();
-    for (const page of ["index.html", "404.html"]) {
-      assert.match(read(page), /<link rel="(shortcut )?icon"/, `${page} has no favicon link`);
-    }
+    assert.match(read("index.html"), /<link rel="(shortcut )?icon"/, "index.html has no favicon link");
   });
 });
 
