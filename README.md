@@ -170,11 +170,25 @@ Install dependencies with `pnpm install` and then run `pnpm run build:debug` to 
 
 There is no easy way to build for all targets locally, and you do not need to. Develop and test on your current target. When the code is merged to `main`, a GitHub Action builds every target and publishes a `dev` build.
 
+Run the offline smoke test with `pnpm run test:offline`. It needs no Steam client.
+
 ### Testing Electron
 
 Go to the [test/electron](./test/electron) directory. There, you can run `pnpm install` and then `pnpm start` to run the Electron app.
 
 Click "activate overlay" to test the overlay.
+
+## Repository layout
+
+- `src/`: the Rust native layer, one module per Steam feature under `src/api/`
+- `vendor/steamworks-rs`: git submodule with the Rust Steamworks bindings (a path dependency; do not edit)
+- `index.js`, `index.d.ts`, `callbacks.d.ts`, `client.d.ts`: the JS loader and type declarations (`client.d.ts` is generated)
+- `build.js`: the native build script
+- `cli/`: the `swjs` command-line package, a separate npm package
+- `test/`: smoke scripts, the Electron test app and the TypeScript type check
+- `tests/steamworks/`: tests for the Workshop agent skills
+- `docs/`: the Astro and Starlight documentation site
+- `steamworks-*/` and `steamworks-js/`: agent skills for the Steam Workshop workflows
 
 ## Contributing
 
@@ -831,3 +845,7 @@ This fork has its own release line and publishes to npm as `@hagicode/steamworks
 - **Official releases**: Publish the draft in the GitHub UI. That creates the `vX.Y.Z` tag, and the tag publishes the npm `latest` version
 
 Release notes are automatically generated from Conventional Commit messages. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the commit message format.
+
+## License
+
+MIT. See [LICENSE](./LICENSE). The Steamworks SDK files bundled through `vendor/steamworks-rs` are not covered by that license and remain under Valve's terms.
