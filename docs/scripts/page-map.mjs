@@ -20,7 +20,7 @@ export const guidePages = [
     title: "Building and contributing",
     description: "Build steamworks.js from source and contribute changes.",
     order: 2,
-    sections: ["How to build", "Contributing"],
+    sections: ["How to build", "Repository layout", "Contributing", "License"],
   },
   {
     slug: "guide/workshop",
