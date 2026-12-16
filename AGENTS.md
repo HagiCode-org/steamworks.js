@@ -54,7 +54,7 @@
 - Offline check, no Steam client needed: `pnpm run test:offline`.
 - CLI tests, no Steam client needed: `node --test cli/test/*.test.mjs` from the repository root (the command `cli-test` in `publish.yml` runs). They use fake sessions and fake binding folders; nothing they run reaches Steam, and they need no `npm install`.
 - Packaging rule: the root package keeps shipping only `dist/*`, `index.js`, `*.d.ts` and `README.md`, and `cli/` is never added to the root `files`. The CLI package ships only `bin/`, `src/`, `README.md` and `LICENSE`. Check both with `npm pack --dry-run --ignore-scripts`, run in the root and in `cli/`.
-- TypeScript check (what `typescript-smoke-test.yml` runs): `cd test/typescript && pnpm install`, then `pnpm run test:types` (`tsc --noEmit --strict index.ts`).
+- TypeScript check (what `typescript-smoke-test.yml` runs): `pnpm install` at the root, `cd test/typescript && pnpm install`, then `pnpm run compile` there. The root `pnpm run test:types` runs the same script. It is `tsc --noEmit --strict --target es2020 --module commonjs` over `index.ts`, `stats-utils-apps.ts`, `friends.ts`, `user-remotestorage.ts`, `inventory.ts` and `http-netutils-timeline.ts`.
 - Other scripts in `test/` need a running Steam client and an AppID (default 480 in examples); see `test/README.md`. Electron: `cd test/electron && pnpm install && pnpm start`.
 - JS/TS style (`.prettierrc`): single quotes, no semicolons, trailing commas, 4-space indent, print width 140, LF.
 
