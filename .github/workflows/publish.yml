@@ -56,13 +56,14 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
+      # Node first: pnpm/action-setup runs `npm` to install itself, and the ubuntu:20.04 container has no npm.
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
