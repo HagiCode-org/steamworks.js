@@ -121,7 +121,7 @@ To make the steam overlay working, call the `electronEnableSteamOverlay` on the 
 require('steamworks.js').electronEnableSteamOverlay()
 ```
 
-For the production build, copy the relevant distro files from `sdk/redistributable_bin/{YOUR_DISTRO}` into the root of your build. If you are using electron-forge, look for [#75](https://github.com/HagiCode-org/steamworks.js/issues/75).
+For the production build, copy the relevant distro files from the package's `dist/{YOUR_DISTRO}` folder (`win64`, `linux64` or `osx`, filled by `pnpm run build`) into the root of your build. If you are using electron-forge, look for [#75](https://github.com/HagiCode-org/steamworks.js/issues/75).
 
 
 ## Command line (SWJS)

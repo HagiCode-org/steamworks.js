@@ -82,5 +82,5 @@ Publishing is done by `.github/workflows/publish.yml`. Version rules come from t
 ## Gotchas
 
 - `test/README.md` gives `node tests/additional-previews-smoke-test.js`. The directory is `test/`, so run `node test/additional-previews-smoke-test.js`.
-- The README's production Electron section says to copy from `sdk/redistributable_bin/...`. `build.js` takes the files from `vendor/steamworks-rs/steamworks-sys/lib/steam/redistributable_bin/` instead.
+- The README's production Electron section copies the distro files from `dist/<folder>`, which `build.js` fills from `vendor/steamworks-rs/steamworks-sys/lib/steam/redistributable_bin/<folder>`. This checkout has no `sdk/` folder.
 - Runtime tests need Steam running and an AppID, from `steam_appid.txt` or `init(appId)`.
