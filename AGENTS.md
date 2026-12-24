@@ -49,7 +49,7 @@
 
 ## Build, test, format
 
-- Needs Node, pnpm, Rust, Clang, and an initialized `vendor/steamworks-rs`. Run `pnpm install`, then `pnpm run build:debug` (or `pnpm run build` for `--release`). Build only your own platform locally; CI builds all targets. `pnpm run prune` removes `dist`, `target` and `client.d.ts`.
+- Needs Node, pnpm, Rust, Clang, and an initialized `vendor/steamworks-rs`. Run `pnpm install`, then `pnpm run build:debug` (or `pnpm run build` for `--release`). Build only your own platform locally; CI builds the Windows and Linux targets (the macOS build is paused in `publish.yml`). `pnpm run prune` removes `dist`, `target` and `client.d.ts`.
 - Format: `pnpm run format` (`cargo clippy --fix --allow-staged && cargo fmt`). CI runs `cargo fmt --all --check` and `cargo clippy`.
 - Offline check, no Steam client needed: `pnpm run test:offline`.
 - CLI tests, no Steam client needed: `node --test cli/test/*.test.mjs` from the repository root (the command `cli-test` in `publish.yml` runs). They use fake sessions and fake binding folders; nothing they run reaches Steam, and they need no `npm install`.

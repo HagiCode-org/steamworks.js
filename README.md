@@ -98,7 +98,7 @@ If you were using the unscoped upstream `steamworks.js` package and want this fo
 }
 ```
 
-Then run `pnpm install`. Your `require('steamworks.js')` statements will continue to work without changes.
+Then run `pnpm install`, and change `require('steamworks.js')` to `require('@hagicode/steamworks.js')`. The examples in this README use the short name `steamworks.js`.
 
 ### Electron
 
@@ -168,7 +168,7 @@ git submodule update --init --recursive
 
 Install dependencies with `pnpm install` and then run `pnpm run build:debug` to build the library.
 
-There is no easy way to build for all targets locally, and you do not need to. Develop and test on your current target. When the code is merged to `main`, a GitHub Action builds every target and publishes a `dev` build.
+There is no easy way to build for all targets locally, and you do not need to. Develop and test on your current target. When the code is merged to `main`, a GitHub Action builds the Windows and Linux targets (the macOS build is paused in `publish.yml`) and publishes a `dev` build.
 
 Run the offline smoke test with `pnpm run test:offline`. It needs no Steam client.
 
