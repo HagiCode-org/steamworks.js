@@ -57,6 +57,7 @@ Every namespace below is on the client returned by `init()`. Every function, wit
 | Servers, lobbies, Remote Play | `matchmaking`, `matchmakingServers`, `remotePlay` | [Server Browser, Timeline, Screenshots and Remote Play](#server-browser-timeline-screenshots-and-remote-play); lobbies are in the API reference |
 | Timeline and screenshots | `timeline`, `screenshots` | Same section |
 | App, overlay, input, cloud, utilities | `apps`, `overlay`, `input`, `cloud`, `utils`, `callback` | [Supplemental Functions](#supplemental-functions); the API reference for the rest |
+| Inventory and Steam HTTP | `inventory`, `http` | [Inventory](#inventory), [Steam HTTP](#steam-http-http) |
 
 What the Workshop namespace can do today:
 
