@@ -1,6 +1,6 @@
 """Locale scope for Hagicode Steam Workshop metadata: English and Simplified Chinese only.
 
-Single home for the allowlist, the locale aliases, the title separator and the title composition. workshop.py and
+Single home for the allowlist, the locale aliases, the per-language title choice. workshop.py and
 duckov-to-workshop.py import it from this folder. Standard library only.
 
     normalize(code)                        -> "english" | "schinese" | None (None = out of scope, e.g. zh-hant, german)
@@ -15,8 +15,6 @@ import re
 
 # Steam language code -> the name used in docs and file suffixes (en, zh-CN).
 ALLOWED = {"english": "en", "schinese": "zh-CN"}
-# The one place the bilingual title separator is defined.
-SEPARATOR = " | "
 # Every spelling that maps to an allowed Steam code. Anything else, including zh-hant, zh-tw and tchinese, is out of scope.
 _ALIASES = {
     "en": "english", "english": "english",
@@ -57,15 +55,13 @@ def normalize_titles(raw) -> tuple[dict[str, str], list[str]]:
 def compose(language: str, segments: dict[str, str] | None, fallback: str) -> str:
     """Return the title for an allowed Steam language.
 
-    The Chinese entry puts the Chinese segment first and the English one second; the English entry does the reverse.
-    A missing segment is left out, with no separator. Without segments, or for a language outside the allowlist (an
-    explicit local request), the stored fallback title is returned unchanged.
+    Each entry carries its own language only: the Chinese entry the Chinese title, the English entry the English one.
+    The two are never joined. Without a title for that language, or for a language outside the allowlist (an explicit
+    local request), the stored fallback title is returned unchanged.
     """
     if language not in ALLOWED or not segments:
         return fallback
-    order = ("schinese", "english") if language == "schinese" else ("english", "schinese")
-    parts = [segments[k] for k in order if segments.get(k)]
-    return SEPARATOR.join(parts) if parts else fallback
+    return segments.get(language) or fallback
 
 
 def skip_line(code: str) -> str:

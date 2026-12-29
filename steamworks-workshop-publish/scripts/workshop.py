@@ -21,8 +21,8 @@ The publishedFileId in workshop/workshop.json is written by `upload` only, and o
 returns for a new item. After that every upload updates that item. Never edit or clear it by hand.
 
 Only English (`english`) and Simplified Chinese (`schinese`) are uploaded. Every other language in workshop.json is skipped
-with a `skip:` line and is never sent. `titles` (optional) holds the two title segments; the title Steam stores for each
-language is composed from them (locales.py). `upload` is the one route to Steam: steam-workshop.mjs is its engine and is
+with a `skip:` line and is never sent. `titles` (optional) holds one title per language; the title Steam stores for each
+language is its own entry there, never joined (locales.py). `upload` is the one route to Steam: steam-workshop.mjs is its engine and is
 not run by hand for publishing: run the dry run first, show the plan, and run `upload --yes` with WORKSHOP_WRITE_CONFIRMED=1
 only after the user confirms it.
 
@@ -146,7 +146,7 @@ def select_locales(meta: dict) -> tuple[dict[str, tuple[str, object]], list[str]
 
 
 def title_for(entry: dict, code: str, segments: dict[str, str]) -> str:
-    """The title Steam stores for one allowed language: composed from the titles segments, or the stored title."""
+    """The title Steam stores for one allowed language: from the titles object, or the stored title."""
     stored = entry.get("title") if isinstance(entry, dict) else None
     title = locales.compose(code, segments, stored) if segments else stored
     return title.strip() if isinstance(title, str) else ""
@@ -263,7 +263,7 @@ def validate(meta: dict, p: dict[str, Path], declared: list[str] | None = None) 
         elif PLACEHOLDER.search(title):
             errors.append(f"languages.{key}.title is still a placeholder")
         elif len(title.encode("utf-8")) > MAX_TITLE:
-            what = "composed title" if segments else "title"
+            what = "title"
             size = len(title.encode("utf-8"))
             errors.append(f"languages.{key}: the {what} is {size} bytes of UTF-8; Steam accepts at most {MAX_TITLE} bytes")
         name = entry.get("description")
@@ -428,7 +428,7 @@ def cmd_tags(args) -> None:
 def stage(meta: dict, p: dict[str, Path], files: list[Path]) -> tuple[Path, Path]:
     """Copy the included files to workshop/.build/content and write translations.json (primary language first).
 
-    Only english and schinese are written; their titles are composed in memory. workshop.json is never rewritten here.
+    Only english and schinese are written; their titles are chosen in memory. workshop.json is never rewritten here.
     """
     root = (p["meta_dir"] / meta["contentPath"]).resolve()
     content = p["build"] / "content"

@@ -27,7 +27,7 @@ const LANGUAGE_ALIASES = {
     'zh-hans': 'schinese',
     schinese: 'schinese',
 }
-const TITLE_SEPARATOR = ' | '
+
 const PLACEHOLDER = /TODO|\{\{/
 const HAN = /[一-鿿]/
 const ZH_LINE = /^中文[:：]\s*(.*)$/
@@ -69,12 +69,9 @@ export function normalizeTitles(raw) {
     return { segments, problems }
 }
 
-// The title Steam stores for one language. The Chinese entry reads Chinese first, the English entry English first.
+// The title Steam stores for one language: that language's own title only, never the two joined.
 export function composeTitle(code, segments, fallback) {
-    if (!segments || Object.keys(segments).length === 0) return fallback
-    const order = code === 'schinese' ? ['schinese', 'english'] : ['english', 'schinese']
-    const parts = order.map((key) => segments[key]).filter(Boolean)
-    return parts.length > 0 ? parts.join(TITLE_SEPARATOR) : fallback
+    return segments?.[code] || fallback
 }
 
 // The reasons a change note is not acceptable; an empty list means it is. Same rule as the skill's locales.py.
@@ -265,7 +262,7 @@ export function validateItem(meta, paths, { changeNote } = {}) {
         if (typeof title !== 'string' || !title.trim()) errors.push(`languages.${key}.title is empty`)
         else if (PLACEHOLDER.test(title)) errors.push(`languages.${key}.title is still a placeholder`)
         else if (byteLength(title) > MAX_TITLE_BYTES) {
-            const what = Object.keys(segments).length > 0 ? 'composed title' : 'title'
+            const what = 'title'
             errors.push(`languages.${key}: the ${what} is ${byteLength(title)} bytes of UTF-8; Steam accepts at most ${MAX_TITLE_BYTES} bytes`)
         }
         const name = entry.description

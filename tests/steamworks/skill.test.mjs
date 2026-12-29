@@ -80,7 +80,7 @@ test('the publish skill routes every upload through workshop.py and documents th
 test('the update checklist reads the skip lines and the composed titles from the dry run', () => {
   const update = read('steamworks-workshop-update/SKILL.md');
   assert.match(update, /`skip:` lines and `title` lines/);
-  assert.match(update, /composed title/);
+  assert.match(update, /in its own language only/);
 });
 
 test('the AGENTS.md skill index lists every steamworks skill and its link', () => {

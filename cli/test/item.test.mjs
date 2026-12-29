@@ -51,25 +51,25 @@ test('a description of exactly 8000 bytes is accepted', () => {
     assert.deepEqual(validate(item).errors, [])
 })
 
-test('a title over 128 UTF-8 bytes is refused, and so is a composed title over the limit', () => {
+test('a title over 128 UTF-8 bytes is refused, and so is one from the titles object', () => {
     const long = validate(makeItem('title', {
         languages: { english: { title: 'a'.repeat(129), description: 'description.english.txt' } },
         primaryLanguage: 'english',
     }))
     assert.ok(long.errors.some((e) => /title is 129 bytes/.test(e)), long.errors.join('\n'))
 
-    const composed = validate(makeItem('title-composed', {
-        titles: { en: 'a'.repeat(60), 'zh-CN': '中'.repeat(30) },
+    const named = validate(makeItem('title-named', {
+        titles: { en: 'a'.repeat(129), 'zh-CN': '中'.repeat(30) },
     }))
-    assert.ok(composed.errors.some((e) => /composed title is 153 bytes/.test(e)), composed.errors.join('\n'))
+    assert.ok(named.errors.some((e) => /title is 129 bytes/.test(e)), named.errors.join('\n'))
 })
 
-test('composed titles: Chinese first for schinese, English first for english, with the separator', () => {
+test('each language gets its own title, never both joined', () => {
     const segments = { english: 'My Mod', schinese: '我的模组' }
-    assert.equal(composeTitle('schinese', segments, 'x'), '我的模组 | My Mod')
-    assert.equal(composeTitle('english', segments, 'x'), 'My Mod | 我的模组')
+    assert.equal(composeTitle('schinese', segments, 'x'), '我的模组')
+    assert.equal(composeTitle('english', segments, 'x'), 'My Mod')
     assert.equal(composeTitle('english', {}, 'stored'), 'stored')
-    assert.equal(composeTitle('english', { english: 'Only English' }, 'stored'), 'Only English')
+    assert.equal(composeTitle('english', { schinese: '我的模组' }, 'stored'), 'stored')
     assert.equal(byteLength('我'), 3)
 })
 

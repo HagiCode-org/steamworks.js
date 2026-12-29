@@ -38,7 +38,7 @@ The important fields of `workshop/workshop.json`:
 | `visibility` | `public` (default), `friends`, `hidden` or `unlisted`. |
 | `primaryLanguage` | `english` or `schinese`. |
 | `languages` | `english` and/or `schinese` with `{title, description}`. Other languages are skipped with a `skip:` line and never sent. |
-| `titles` | Optional `{"en": "...", "zh-CN": "..."}`; the title Steam shows is composed from both. |
+| `titles` | Optional `{"en": "...", "zh-CN": "..."}`; each language gets its own title only, never both joined. |
 | `contentPath` | The folder to upload, relative to `workshop/`. |
 | `include` | Optional glob patterns relative to `contentPath`. |
 | `previewPath` | The main preview, relative to `workshop/` (default `preview.png`). |

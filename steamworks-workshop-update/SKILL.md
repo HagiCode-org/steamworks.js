@@ -16,7 +16,7 @@ The update uses the same scripts and storage layout as publishing. Read [`steamw
 3. **Preview:** `previewPath` points to the intended image.
 4. **Change note:** `changeNote` (or `--changenote`) is the required bilingual note: a `中文：` line, then an `English: ` line, short, saying what changed. Both lines are written by the agent from the user's change; the scripts refuse any other shape.
 5. **Current state:** note `timeUpdated` from `status --remote` so the post-update check can show a change.
-6. **Locales and titles:** run the dry-run `upload` and read its `skip:` lines and `title` lines. Only English and Simplified Chinese are sent; each skipped language is not sent, and each composed title is the one the user approved.
+6. **Locales and titles:** run the dry-run `upload` and read its `skip:` lines and `title` lines. Only English and Simplified Chinese are sent; each skipped language is not sent, and each title is the one the user approved, in its own language only.
 
 Show the results and the planned changes, then wait for an explicit go-ahead.
 

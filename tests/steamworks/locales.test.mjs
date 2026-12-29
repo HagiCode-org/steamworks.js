@@ -30,18 +30,17 @@ test('normalize maps every allowed spelling and nothing else', { skip }, () => {
 
 test('the allowlist is english as en and schinese as zh-CN', { skip }, () => {
   assert.deepEqual(locales('L.ALLOWED'), { english: 'en', schinese: 'zh-CN' });
-  assert.equal(locales('L.SEPARATOR'), ' | ');
 });
 
-test('a Chinese entry starts with the Chinese segment, an English entry with the English one', { skip }, () => {
+test('each entry gets the title of its own language only', { skip }, () => {
   const segs = { english: 'DOD: Blessings & Curses', schinese: '鸭神降临' };
-  assert.equal(locales(`L.compose("schinese", ${JSON.stringify(segs)}, "stored")`), '鸭神降临 | DOD: Blessings & Curses');
-  assert.equal(locales(`L.compose("english", ${JSON.stringify(segs)}, "stored")`), 'DOD: Blessings & Curses | 鸭神降临');
+  assert.equal(locales(`L.compose("schinese", ${JSON.stringify(segs)}, "stored")`), '鸭神降临');
+  assert.equal(locales(`L.compose("english", ${JSON.stringify(segs)}, "stored")`), 'DOD: Blessings & Curses');
 });
 
-test('a single segment is used alone with no separator', { skip }, () => {
+test('a language without its own title keeps the stored one', { skip }, () => {
   assert.equal(locales('L.compose("schinese", {"schinese": "鸭神降临"}, "stored")'), '鸭神降临');
-  assert.equal(locales('L.compose("english", {"english": "DOD"}, "stored")'), 'DOD');
+  assert.equal(locales('L.compose("english", {"schinese": "鸭神降临"}, "stored")'), 'stored');
 });
 
 test('without segments the stored title is kept, and an out-of-scope locale keeps its own title alone', { skip }, () => {

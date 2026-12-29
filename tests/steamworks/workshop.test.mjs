@@ -748,7 +748,7 @@ test('skip lines appear in check, pack and upload (dry run and --yes) without ch
   assert.doesNotMatch(r.out, /skip:/, 'an item with only the two locales has no skip line');
 });
 
-test('titles are composed per language and workshop.json stays byte-identical', { skip }, () => {
+test('titles are chosen per language and workshop.json stays byte-identical', { skip }, () => {
   const f = fixture();
   run(['init', f.item, '--app-id', '4348910'], {}, f);
   setLanguages(f, { english: 'Stored EN', schinese: 'Stored ZH' }, { titles: { en: 'DOD: Blessings & Curses', 'zh-CN': '鸭神降临' } });
@@ -756,17 +756,17 @@ test('titles are composed per language and workshop.json stays byte-identical', 
   const before = fs.readFileSync(file);
   const check = run(['check', f.item], {}, f);
   assert.equal(check.code, 0, check.text);
-  assert.match(check.out, /^title      schinese: 鸭神降临 \| DOD: Blessings & Curses$/m);
-  assert.match(check.out, /^title      english: DOD: Blessings & Curses \| 鸭神降临$/m);
+  assert.match(check.out, /^title      schinese: 鸭神降临$/m);
+  assert.match(check.out, /^title      english: DOD: Blessings & Curses$/m);
   const packed = run(['pack', f.item], {}, f);
   assert.equal(packed.code, 0, packed.text);
   const texts = staged(f);
-  assert.equal(texts.find((t) => t.language === 'schinese').title, '鸭神降临 | DOD: Blessings & Curses');
-  assert.equal(texts.find((t) => t.language === 'english').title, 'DOD: Blessings & Curses | 鸭神降临');
+  assert.equal(texts.find((t) => t.language === 'schinese').title, '鸭神降临');
+  assert.equal(texts.find((t) => t.language === 'english').title, 'DOD: Blessings & Curses');
   assert.ok(fs.readFileSync(file).equals(before), 'workshop.json must be byte-identical after pack');
 });
 
-test('one title segment gives no separator, and an item without titles keeps its stored titles', { skip }, () => {
+test('a language missing from titles keeps its stored title, and an item without titles keeps its stored titles', { skip }, () => {
   const f = fixture();
   run(['init', f.item, '--app-id', '4348910'], {}, f);
   setLanguages(f, { english: 'Stored EN', schinese: 'Stored ZH' }, { titles: { en: 'DOD' } });
@@ -780,7 +780,7 @@ test('one title segment gives no separator, and an item without titles keeps its
   assert.deepEqual(staged(g).map((t) => t.title), ['Stored EN', 'Stored ZH']);
 });
 
-test('a non-allowed primary, an item with no allowed locale, and an over-long composed title stop before any Steam call', { skip }, () => {
+test('a non-allowed primary, an item with no allowed locale, and an over-long title stop before any Steam call', { skip }, () => {
   const f = fixture();
   run(['init', f.item, '--app-id', '4348910', '--languages', 'english,schinese'], {}, f);
   setLanguages(f, { english: 'My mod', schinese: '我的模组' }, { primaryLanguage: 'german' });
@@ -797,10 +797,10 @@ test('a non-allowed primary, an item with no allowed locale, and an over-long co
 
   const h = fixture();
   run(['init', h.item, '--app-id', '4348910', '--languages', 'english,schinese'], {}, h);
-  setLanguages(h, { english: 'My mod', schinese: '我的模组' }, { titles: { en: 'A'.repeat(70), 'zh-CN': 'B'.repeat(70) } });
+  setLanguages(h, { english: 'My mod', schinese: '我的模组' }, { titles: { en: 'A'.repeat(143), 'zh-CN': 'B'.repeat(70) } });
   const long = run(['upload', h.item, '--yes'], {}, h);
   assert.equal(long.code, 1);
-  assert.match(long.err, /the composed title is 143 characters; Steam accepts at most 128/);
+  assert.match(long.err, /the title is 143 bytes of UTF-8; Steam accepts at most 128 bytes/);
 
   for (const x of [f, g, h]) assert.equal(calls(x).length, 0, 'the fake Steam log must show no call');
 });
@@ -825,7 +825,7 @@ test('init defaults to english and schinese, accepts the aliases, and rejects ot
   assert.equal(fs.existsSync(path.join(h.item, 'workshop', 'workshop.json')), false, 'nothing is written when a code is rejected');
 });
 
-test('upload --yes sends english and schinese only, with composed titles; a second upload sends nothing for german', { skip }, () => {
+test('upload --yes sends english and schinese only, with separate titles; a second upload sends nothing for german', { skip }, () => {
   const f = fixture();
   run(['init', f.item, '--app-id', '4348910'], {}, f);
   setLanguages(f, { english: 'Stored EN', schinese: 'Stored ZH', german: 'Mein Mod' },
@@ -834,8 +834,8 @@ test('upload --yes sends english and schinese only, with composed titles; a seco
   assert.equal(first.code, 0, first.text);
   let sent = updates(f);
   assert.deepEqual(sent.map((u) => u.language), ['english', 'schinese']);
-  assert.equal(sent[0].title, 'DOD: Blessings & Curses | 鸭神降临');
-  assert.equal(sent[1].title, '鸭神降临 | DOD: Blessings & Curses');
+  assert.equal(sent[0].title, 'DOD: Blessings & Curses');
+  assert.equal(sent[1].title, '鸭神降临');
 
   fs.rmSync(f.log, { force: true });
   const second = run(['upload', f.item, '--yes'], {}, f);
