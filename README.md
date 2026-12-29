@@ -73,7 +73,7 @@ These two parts of the SDK are deliberately not wrapped. This section records th
 | Feature | Decision | Checked in the code or SDK headers | Reason | Unverified |
 | --- | --- | --- | --- | --- |
 | `remote_storage` publish (`PublishWorkshopFile`) | Exclude | The SDK header declares `PublishWorkshopFile` with the other remote storage calls. Nothing in this repository wraps or calls it. | The UGC calls this binding already wraps (`createItem`, `updateItem`, the dependency and preview calls) cover publishing. A second publish route would need its own tests and skill. | Whether Steam still accepts this route for current accounts. |
-| Screenshots tagging (`TagPublishedFile`) | Defer | The header declares `TagPublishedFile` on `ISteamScreenshots`. The `screenshots` namespace only hooks the screenshot hotkey. | The call needs a screenshot handle from the hooked hotkey flow. Without a use case in this repository, a wrapper would ship untested. Reopen it when a consumer needs it. | Whether a tag call succeeds and shows on the item page. It needs a running client. |
+| Screenshots tagging (`TagPublishedFile`) | Defer | The header declares `TagPublishedFile` on `ISteamScreenshots`. The `screenshots` namespace hooks the screenshot hotkey, triggers screenshots and adds images to the library, but has no tagging call. | The call needs a screenshot handle, such as the one `addScreenshotToLibrary` returns. Without a use case in this repository, a wrapper would ship untested. Reopen it when a consumer needs it. | Whether a tag call succeeds and shows on the item page. It needs a running client. |
 
 Recommendation: keep both out of the public API. When screenshots tagging is needed, start with a live check on a private test item.
 
