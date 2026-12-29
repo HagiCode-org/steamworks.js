@@ -110,3 +110,27 @@ Tests run offline with `node --test test/*.test.mjs` from this folder. `prepack`
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## tModLoader mods (`tml-publish`)
+
+```bash
+swjs tml-publish <mod-dir> <mod.tmod>                                   # dry run: prints every field
+WORKSHOP_WRITE_CONFIRMED=1 swjs tml-publish <mod-dir> <mod.tmod> --yes  # after you agreed to that plan
+```
+
+It writes what tModLoader itself writes on app 1281930: the 8 key-value tags, `modVersionHashes`, the content folder
+(other tML versions are kept), tags, the per-language title and description, and required items. `<mod-dir>` holds
+`build.txt` and `workshop/titles.json`:
+
+```json
+{
+  "appId": 1281930,
+  "publishedFileId": "0",
+  "titles": { "english": "My Mod", "schinese": "我的模组" },
+  "descriptions": { "english": "description.txt", "schinese": "description.zh.txt" },
+  "dependencies": { "OtherMod": "123456789" }
+}
+```
+
+Description paths are relative to `workshop/`. `dependencies` maps every `modReferences` name of `build.txt` to its
+Workshop id. The id of a new item (private by default) is saved to `publishedFileId`. Build the `.tmod` first.

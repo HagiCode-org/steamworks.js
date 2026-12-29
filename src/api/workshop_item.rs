@@ -396,6 +396,10 @@ pub mod workshop {
         pub children: Option<Vec<BigInt>>,
         /// Additional preview media (images, videos, etc.) for the workshop item
         pub additional_previews: Option<Vec<AdditionalPreview>>,
+        /// The item's developer metadata. Present only with `includeMetadata`, when the item has any.
+        pub metadata: Option<String>,
+        /// The item's key-value tags. Present only with `returnKeyValueTags`.
+        pub key_value_tags: Option<Vec<crate::api::workshop::workshop::KeyValueTag>>,
         /// Game versions (Steam branches) the item is valid for. Empty when Steam returns no range.
         pub supported_game_versions: Vec<SupportedGameVersion>,
     }
@@ -405,6 +409,7 @@ pub mod workshop {
             results: &steamworks::QueryResults,
             index: u32,
             return_children: bool,
+            return_key_value_tags: bool,
             return_additional_previews: bool,
         ) -> Option<Self> {
             results.get(index).map(|item| {
@@ -445,6 +450,23 @@ pub mod workshop {
                     statistics: WorkshopItemStatistic::from_query_results(results, index),
                     children,
                     additional_previews,
+                    metadata: results
+                        .get_metadata(index)
+                        .map(|bytes| {
+                            String::from_utf8_lossy(&bytes)
+                                .trim_end_matches('\0')
+                                .to_string()
+                        })
+                        .filter(|text| !text.is_empty()),
+                    key_value_tags: return_key_value_tags.then(|| {
+                        (0..results.key_value_tags(index))
+                            .filter_map(|i| results.get_key_value_tag(index, i))
+                            .map(|(key, value)| crate::api::workshop::workshop::KeyValueTag {
+                                key,
+                                value,
+                            })
+                            .collect()
+                    }),
                     supported_game_versions: results
                         .supported_game_versions(index)
                         .into_iter()
@@ -475,6 +497,7 @@ pub mod workshop {
         fn from_query_results(
             query_results: steamworks::QueryResults,
             return_children: bool,
+            return_key_value_tags: bool,
             return_additional_previews: bool,
         ) -> Self {
             Self {
@@ -484,6 +507,7 @@ pub mod workshop {
                             &query_results,
                             i,
                             return_children,
+                            return_key_value_tags,
                             return_additional_previews,
                         )
                     })
@@ -508,6 +532,7 @@ pub mod workshop {
         fn from_query_results(
             query_results: steamworks::QueryResults,
             return_children: bool,
+            return_key_value_tags: bool,
             return_additional_previews: bool,
         ) -> Self {
             Self {
@@ -517,6 +542,7 @@ pub mod workshop {
                             &query_results,
                             i,
                             return_children,
+                            return_key_value_tags,
                             return_additional_previews,
                         )
                     })
@@ -555,6 +581,8 @@ pub mod workshop {
         pub ranked_by_trend_days: Option<u32>,
         /// Fill `children` with the ids of each item's required items.
         pub return_children: Option<bool>,
+        /// Fill `keyValueTags` with each item's key-value tags.
+        pub return_key_value_tags: Option<bool>,
     }
 
     #[derive(Debug)]
@@ -611,6 +639,9 @@ pub mod workshop {
             if let Some(ranked_by_trend_days) = query_config.ranked_by_trend_days {
                 query_handle = query_handle.set_ranked_by_trend_days(ranked_by_trend_days);
             }
+            if let Some(return_kv) = query_config.return_key_value_tags {
+                query_handle = query_handle.set_return_key_value_tags(return_kv);
+            }
             if let Some(return_children) = query_config.return_children {
                 query_handle = query_handle.set_return_children(return_children);
             }
@@ -641,6 +672,10 @@ pub mod workshop {
             .as_ref()
             .and_then(|c| c.return_children)
             .unwrap_or(false);
+        let return_key_value_tags = query_config
+            .as_ref()
+            .and_then(|c| c.return_key_value_tags)
+            .unwrap_or(false);
 
         let return_additional_previews = query_config
             .as_ref()
@@ -661,6 +696,7 @@ pub mod workshop {
                         &query_results,
                         0,
                         return_children,
+                        return_key_value_tags,
                         return_additional_previews,
                     )
                 }))
@@ -697,6 +733,10 @@ pub mod workshop {
             .as_ref()
             .and_then(|c| c.return_children)
             .unwrap_or(false);
+        let return_key_value_tags = query_config
+            .as_ref()
+            .and_then(|c| c.return_key_value_tags)
+            .unwrap_or(false);
 
         let return_additional_previews = query_config
             .as_ref()
@@ -721,6 +761,7 @@ pub mod workshop {
                     WorkshopItemsResult::from_query_results(
                         query_results,
                         return_children,
+                        return_key_value_tags,
                         return_additional_previews,
                     )
                 }))
@@ -767,6 +808,10 @@ pub mod workshop {
             .as_ref()
             .and_then(|c| c.return_children)
             .unwrap_or(false);
+        let return_key_value_tags = query_config
+            .as_ref()
+            .and_then(|c| c.return_key_value_tags)
+            .unwrap_or(false);
 
         let return_additional_previews = query_config
             .as_ref()
@@ -795,6 +840,7 @@ pub mod workshop {
                     WorkshopPaginatedResult::from_query_results(
                         query_results,
                         return_children,
+                        return_key_value_tags,
                         return_additional_previews,
                     )
                 }))
@@ -840,6 +886,10 @@ pub mod workshop {
             .as_ref()
             .and_then(|c| c.return_children)
             .unwrap_or(false);
+        let return_key_value_tags = query_config
+            .as_ref()
+            .and_then(|c| c.return_key_value_tags)
+            .unwrap_or(false);
 
         let return_additional_previews = query_config
             .as_ref()
@@ -870,6 +920,7 @@ pub mod workshop {
                     WorkshopPaginatedResult::from_query_results(
                         query_results,
                         return_children,
+                        return_key_value_tags,
                         return_additional_previews,
                     )
                 }))

@@ -121,6 +121,46 @@ class SteamSession {
         return info ? normalizeItem(info) : null
     }
 
+    // Read-only: what a tModLoader publish needs from the live item.
+    async getTmlItem(id) {
+        const info = await this.client.workshop.getItem(BigInt(id), {
+            cachedResponseMaxAge: 0,
+            includeMetadata: true,
+            returnKeyValueTags: true,
+            returnChildren: true,
+        })
+        if (!info) return null
+        if (!info.keyValueTags) throw new CommandError('this steamworks.js binding does not return key-value tags; rebuild or upgrade it')
+        return {
+            owner: String(info.owner?.steamId64),
+            consumerAppId: info.consumerAppId ?? null,
+            tags: info.tags ?? [],
+            // Steam keys ignore case ("author" comes back as "Author").
+            keyValueTags: Object.fromEntries(info.keyValueTags.map((t) => [t.key.toLowerCase(), t.value])),
+            metadata: info.metadata == null ? '' : String(info.metadata),
+            children: (info.children ?? []).map(String),
+        }
+    }
+
+    // Downloads the item into Steam's workshop cache and returns that folder. Changes nothing on the Workshop.
+    async download(id, { timeoutMs = 120000, pollMs = 200 } = {}) {
+        const workshop = this.client.workshop
+        if (!workshop.download(BigInt(id), true)) throw new CommandError(`Steam cannot download item ${id}`)
+        const busy = 8 | 16 | 32 // needs update, downloading, download pending
+        for (const end = Date.now() + timeoutMs; Date.now() < end; ) {
+            await new Promise((resolve) => setTimeout(resolve, pollMs))
+            if (workshop.state(BigInt(id)) & busy) continue
+            const installed = workshop.installInfo(BigInt(id))
+            if (installed) return installed.folder
+        }
+        throw new CommandError(`timed out downloading item ${id}`)
+    }
+
+    async addDependency(id, child) {
+        const result = await this.client.workshop.addDependency(BigInt(id), BigInt(child))
+        if (result !== 1) throw new CommandError(`Steam refused the required item ${child} on item ${id} (EResult ${result})`)
+    }
+
     async createItem(appId) {
         const created = await this.client.workshop.createItem(appId)
         if (!created.itemId || created.itemId === 0n) throw new CommandError('Steam did not create the item')

@@ -106,6 +106,7 @@ pub mod workshop {
 
     /// One key-value tag, stored on the item as `key=value`.
     #[napi(object)]
+    #[derive(Debug)]
     pub struct KeyValueTag {
         pub key: String,
         pub value: String,

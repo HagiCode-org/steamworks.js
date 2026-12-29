@@ -3980,6 +3980,10 @@ export declare namespace workshop {
     children?: Array<bigint>
     /** Additional preview media (images, videos, etc.) for the workshop item */
     additionalPreviews?: Array<AdditionalPreview>
+    /** The item's developer metadata. Present only with `includeMetadata`, when the item has any. */
+    metadata?: string
+    /** The item's key-value tags. Present only with `returnKeyValueTags`. */
+    keyValueTags?: Array<KeyValueTag>
     /** Game versions (Steam branches) the item is valid for. Empty when Steam returns no range. */
     supportedGameVersions: Array<SupportedGameVersion>
   }
@@ -4026,6 +4030,8 @@ export declare namespace workshop {
     rankedByTrendDays?: number
     /** Fill `children` with the ids of each item's required items. */
     returnChildren?: boolean
+    /** Fill `keyValueTags` with each item's key-value tags. */
+    returnKeyValueTags?: boolean
   }
   export interface AppIDs {
     creator?: number

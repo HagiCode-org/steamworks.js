@@ -11,5 +11,6 @@ import item from './item.mjs'
 import list from './list.mjs'
 import subscribed from './subscribed.mjs'
 import doctor from './doctor.mjs'
+import tmlPublish from './tml-publish.mjs'
 
-export const commands = [init, check, pack, publish, update, preview, images, status, item, list, subscribed, doctor]
+export const commands = [init, check, pack, publish, update, preview, images, status, item, list, subscribed, doctor, tmlPublish]
