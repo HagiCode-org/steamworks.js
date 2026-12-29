@@ -70,7 +70,7 @@ def require_confirmed_write(command: str) -> None:
 # Steam limits. Both the title and the description are counted in UTF-8 BYTES, not characters: Cyrillic and CJK text is
 # 2-3 bytes per character. A description over 8000 bytes fails with "a parameter is invalid" even when it is under 8000
 # characters (observed: 8727 bytes failed, 7309 bytes passed). A title is limited to 128 bytes the same way (observed on
-# Probably Stolen: 125 bytes accepted, 129 bytes cut to 128 with a broken character, 134 bytes refused).
+# a real item: 125 bytes accepted, 129 bytes cut to 128 with a broken character, 134 bytes refused).
 MAX_TITLE, MAX_DESCRIPTION, PREVIEW_WARN = 128, 8000, 1024 * 1024
 STEAM_SCRIPT = Path(__file__).resolve().with_name("steam-workshop.mjs")
 # Decoding for every subprocess that runs steam-workshop.mjs. Fixed to UTF-8 and never strict, so a stray byte (seen as 0x90

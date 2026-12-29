@@ -71,7 +71,7 @@ test('the publish skill routes every upload through workshop.py and documents th
   assert.match(skill, /\*\*Descriptions are never mixed\.\*\*/);
   assert.doesNotMatch(skill, /Languages are never mixed/);
   assert.match(layout, /`titles`/);
-  assert.match(layout, /128 characters/);
+  assert.match(layout, /128 UTF-8 bytes/);
   const example = JSON.parse(layout.match(/```json\n([\s\S]*?)```/)[1]);
   assert.deepEqual(example.titles, { en: 'Item name', 'zh-CN': '物品名称' });
   assert.deepEqual(Object.keys(example.languages), ['english', 'schinese']);
