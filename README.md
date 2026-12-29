@@ -138,9 +138,10 @@ swjs publish ./my-mod                        # dry run: prints the plan, sends n
 WORKSHOP_WRITE_CONFIRMED=1 swjs publish ./my-mod --yes
 ```
 
-- Commands: `init`, `check`, `pack` (offline); `publish`, `update`, `preview`, `images list|upload|remove` (writes); `status`, `item`, `list`, `subscribed`, `doctor` (read-only).
+- Commands: `init`, `check`, `pack` (offline); `publish`, `update`, `preview`, `images list|upload|remove`, `tml-publish` (writes); `status`, `item`, `list`, `subscribed`, `doctor` (read-only).
 - Every write is a dry run unless `--yes` is given, and then also needs `WORKSHOP_WRITE_CONFIRMED=1`. The refusal is printed before anything is sent.
 - The item folder uses the same `workshop/workshop.json` layout as the `steamworks-workshop-publish` skill.
+- `tml-publish <mod-dir> <mod.tmod>` publishes a tModLoader mod (app 1281930). It reads `build.txt` and `workshop/titles.json` instead of `workshop.json`; see [cli/README.md](./cli/README.md#tmodloader-mods-tml-publish).
 - `--json` on the read commands prints one JSON document on standard output. Exit codes: 0 success, 1 failure or refused write, 2 usage error.
 
 Full command list, the item fields and the release notes: [cli/README.md](./cli/README.md).
@@ -247,7 +248,7 @@ await client.workshop.updateItemContent(itemId, '/abs/path/mod-folder', appId, '
 
 - `additionalPreviewVideos`: YouTube video IDs, 11 characters each, not URLs. A malformed ID rejects with the entry named, before anything is sent. Whether Steam shows a video added this way is **unverified** until a live run.
 - `metadata`: a developer metadata string.
-- `keyValueTags`: `{ clear?, remove?, add? }`, applied in the order clear, remove, add. `add` takes `{ key, value }` pairs and `remove` takes keys.
+- `keyValueTags`: `{ clear?, remove?, add? }`, applied in the order clear, remove, add. `add` takes `{ key, value }` pairs and `remove` takes keys. To read them back, set `returnKeyValueTags` in the query config; each item then has `keyValueTags`. An item's developer metadata is returned as `metadata` with `includeMetadata`.
 - `contentDescriptors`: `{ remove?, add? }` of `WorkshopContentDescriptor` values, removals first. Only the five SDK values exist, so any other number is refused.
 
 ```js
