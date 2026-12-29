@@ -7,7 +7,9 @@ import { CommandError } from './errors.mjs'
 import { MAX_DESCRIPTION_BYTES, MAX_TITLE_BYTES, byteLength } from './item.mjs'
 
 export const TML_APP_ID = 1281930
-export const TML_LANGUAGES = ['english', 'schinese']
+// Steam codes of the game's nine languages. english and schinese are required, the rest are sent when listed.
+export const TML_LANGUAGES = ['english', 'schinese', 'german', 'italian', 'french', 'spanish', 'russian', 'brazilian', 'polish']
+const REQUIRED_LANGUAGES = TML_LANGUAGES.slice(0, 2)
 const MAX_METADATA_CHARS = 5000
 const HAN = /\p{Script=Han}/u
 
@@ -81,7 +83,11 @@ export function readMod(modDir, tmodPath) {
     if (tmod.version !== build.version) errors.push(`the .tmod version ${tmod.version} differs from build.txt ${build.version}; rebuild`)
     if (!build.author) errors.push('build.txt needs an author')
 
-    const texts = TML_LANGUAGES.map((language) => {
+    const listed = Object.keys({ ...config.titles, ...config.descriptions })
+    const unknown = listed.filter((language) => !TML_LANGUAGES.includes(language))
+    if (unknown.length > 0) errors.push(`titles.json has unsupported languages: ${unknown.join(', ')}`)
+    const languages = TML_LANGUAGES.filter((l) => REQUIRED_LANGUAGES.includes(l) || listed.includes(l))
+    const texts = languages.map((language) => {
         const title = config.titles?.[language]
         const file = config.descriptions?.[language]
         if (!title || !file) throw new CommandError(`titles.json needs titles.${language} and descriptions.${language}`)
@@ -90,7 +96,7 @@ export function readMod(modDir, tmodPath) {
         if (byteLength(title) > MAX_TITLE_BYTES) errors.push(`${language} title is over ${MAX_TITLE_BYTES} bytes`)
         if (byteLength(description) >= MAX_DESCRIPTION_BYTES) errors.push(`${language} description is over ${MAX_DESCRIPTION_BYTES} bytes`)
         for (const [what, text] of [['title', title], ['description', body]]) {
-            if (language === 'english' && HAN.test(text)) errors.push(`english ${what} contains Chinese`)
+            if (language !== 'schinese' && HAN.test(text)) errors.push(`${language} ${what} contains Chinese`)
             if (language === 'schinese' && !HAN.test(text)) errors.push(`schinese ${what} has no Chinese`)
         }
         return { language, title, description }

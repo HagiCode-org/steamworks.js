@@ -107,3 +107,22 @@ test('a confirmed first upload creates a private item, saves the id and adds the
     assert.equal(JSON.parse(readFileSync(path.join(dir, 'workshop', 'titles.json'))).publishedFileId, '77')
     rmSync(path.dirname(dir), { recursive: true })
 })
+
+test('every language listed in titles.json is sent, and unsupported ones are refused', async () => {
+    const { dir, tmod } = fixture('0')
+    const file = path.join(dir, 'workshop', 'titles.json')
+    const config = JSON.parse(readFileSync(file, 'utf8'))
+    config.titles.german = 'Demo DE'
+    config.descriptions.german = 'en.txt'
+    writeFileSync(file, JSON.stringify(config))
+    const { sent, steam } = fakeSteam(null)
+    const { code, io } = await run([dir, tmod, '--yes'], steam, { WORKSHOP_WRITE_CONFIRMED: '1' })
+    assert.equal(code, 0, io.err)
+    assert.deepEqual(sent.filter((s) => s[0] === 'submit').map((s) => s[2].language), ['english', 'schinese', 'german'])
+
+    config.titles.japanese = 'Demo JA'
+    writeFileSync(file, JSON.stringify(config))
+    const refused = await run([dir, tmod], fakeSteam(null).steam)
+    assert.equal(refused.code, 1)
+    assert.match(refused.io.err, /unsupported languages: japanese/)
+})

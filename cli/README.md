@@ -132,5 +132,8 @@ It writes what tModLoader itself writes on app 1281930: the 8 key-value tags, `m
 }
 ```
 
+`english` and `schinese` are required. `german`, `italian`, `french`, `spanish`, `russian`, `brazilian` and `polish`
+are sent too when `titles.json` lists them; any other language is refused.
+
 Description paths are relative to `workshop/`. `dependencies` maps every `modReferences` name of `build.txt` to its
 Workshop id. The id of a new item (private by default) is saved to `publishedFileId`. Build the `.tmod` first.
