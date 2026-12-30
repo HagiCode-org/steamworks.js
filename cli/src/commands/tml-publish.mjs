@@ -3,7 +3,7 @@
 import { rmSync, writeFileSync } from 'node:fs'
 import { writeMode } from '../confirm.mjs'
 import { CommandError, UsageError } from '../errors.mjs'
-import { CONFIRM_ENV } from '../item.mjs'
+import { CONFIRM_ENV, changeNoteProblems } from '../item.mjs'
 import { itemUrl } from '../steam.mjs'
 import { TML_APP_ID, planTml, readMod } from '../tml.mjs'
 import { agreementMessage } from './common.mjs'
@@ -34,6 +34,7 @@ export default {
             throw new UsageError(`swjs tml-publish: unknown --visibility "${visibility}"`)
         }
         const mod = readMod(positionals[0], positionals[1])
+        if (values.changenote !== undefined) mod.errors.push(...changeNoteProblems(values.changenote).map((p) => `changeNote: ${p}`))
         let session = null
         let plan = null
         const connect = async () => (session ??= await steam.connect({ appId: TML_APP_ID, env }))

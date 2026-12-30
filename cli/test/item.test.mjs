@@ -79,13 +79,11 @@ test('titles with an unknown key or a duplicate are reported', () => {
     assert.ok(problems.some((p) => /two keys for english/.test(p)))
 })
 
-test('the change note must be two lines, Chinese first and English second, under 300 characters, with no placeholder', () => {
-    assert.deepEqual(changeNoteProblems(`中文：修复存档读取问题。\nEnglish: ${sample}`), [])
-    assert.ok(changeNoteProblems('Only one line').length > 0)
-    assert.ok(changeNoteProblems(`English: ${sample}\n中文：修复存档读取问题。`).length > 0)
-    assert.ok(changeNoteProblems(`中文：修复。\nEnglish: TODO write it`).some((p) => /placeholder/.test(p)))
-    assert.ok(changeNoteProblems(`中文：修复。\nEnglish: ${'word '.repeat(70)}`).some((p) => /under 300/.test(p)))
-    assert.ok(changeNoteProblems(`中文：修复。\nEnglish: 修复了问题`).some((p) => /no Chinese/.test(p)))
+test('the change note is English only, under 300 characters, with no placeholder', () => {
+    assert.deepEqual(changeNoteProblems(sample), [])
+    assert.ok(changeNoteProblems(`中文：修复存档读取问题。\nEnglish: ${sample}`).some((p) => /English only/.test(p)))
+    assert.ok(changeNoteProblems('TODO write it').some((p) => /placeholder/.test(p)))
+    assert.ok(changeNoteProblems('word '.repeat(70)).some((p) => /under 300/.test(p)))
     assert.ok(changeNoteProblems('').length > 0)
 })
 

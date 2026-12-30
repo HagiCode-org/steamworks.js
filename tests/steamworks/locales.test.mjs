@@ -62,20 +62,18 @@ test('skip_line names the locale and says it is not uploaded', { skip }, () => {
   assert.equal(locales('L.skip_line("german")'), 'skip: german (not en or zh-CN; not uploaded)');
 });
 
-test('a change note is two lines: 中文 first with Chinese text, English second with English text', { skip }, () => {
-  const ok = '中文：修复存档读取问题，优化加载速度。\nEnglish: Fixed a save-loading bug and improved load speed.';
+test('a change note is English only', { skip }, () => {
+  const ok = 'Fixed a save-loading bug and improved load speed.';
   assert.deepEqual(locales(`L.change_note_problems(${JSON.stringify(ok)})`), []);
-  assert.deepEqual(locales(`L.change_note_problems(${JSON.stringify(ok.replace('中文：', '中文:'))})`), []);
+  assert.deepEqual(locales(`L.change_note_problems(${JSON.stringify('Fixed a bug.\nAdded a setting.')})`), []);
   const bad = {
     empty: '',
-    'English only': 'Fixed a bug and more',
-    'Chinese only': '中文：修复问题',
-    'wrong order': 'English: Fixed bugs and more\n中文：修复问题',
-    'Chinese line without Chinese': '中文：Fixed bugs\nEnglish: Fixed bugs and more',
-    'English line with Chinese': '中文：修复问题\nEnglish: 修复 bugs and more',
-    'three lines': '中文：修复问题\nEnglish: Fixed bugs\nEnglish: again',
-    'placeholder': '中文：TODO\nEnglish: Fixed bugs and more',
-    'too long': `中文：${'修复'.repeat(160)}\nEnglish: Fixed bugs and more`,
+    'Chinese only': '修复问题',
+    bilingual: '中文：修复问题\nEnglish: Fixed bugs and more',
+    'full-width punctuation': 'Fixed bugs，and more',
+    'no words': '1.2.3',
+    'placeholder': 'TODO describe the change',
+    'too long': 'word '.repeat(70),
   };
   for (const [name, text] of Object.entries(bad)) {
     const problems = locales(`L.change_note_problems(${JSON.stringify(text)})`);

@@ -122,8 +122,8 @@ const calls = (f) => (fs.existsSync(f.log) ? fs.readFileSync(f.log, 'utf8').trim
 const readMeta = (f) => JSON.parse(fs.readFileSync(path.join(f.item, 'workshop', 'workshop.json'), 'utf8'));
 
 const TITLES = { english: 'My mod', schinese: '我的模组' };
-// The change note: two lines, Chinese first, then English (the rule is locales.change_note_problems).
-const CHANGE_NOTE = '中文：修复存档读取问题，优化加载速度。\nEnglish: Fixed a save-loading bug and improved load speed.';
+// The change note: English only (the rule is locales.change_note_problems).
+const CHANGE_NOTE = 'Fixed a save-loading bug and improved load speed.';
 
 function fillIn(f) {
   const meta = readMeta(f);
@@ -176,7 +176,7 @@ test('pack stages only the included files and writes translations with the prima
   assert.equal(texts[1].title, '我的模组');
 });
 
-test('the change note is required: check, pack and upload refuse a missing or one-language note and send nothing', { skip }, () => {
+test('the change note is required: check, pack and upload refuse a missing or non-English note and send nothing', { skip }, () => {
   const f = fixture();
   run(['init', f.item, '--app-id', '4348910', '--languages', 'english,schinese'], {}, f);
   fillIn(f);
@@ -192,7 +192,7 @@ test('the change note is required: check, pack and upload refuse a missing or on
   // With a valid stored note, a --changenote override is checked on its own.
   meta.changeNote = CHANGE_NOTE;
   fs.writeFileSync(path.join(f.item, 'workshop', 'workshop.json'), JSON.stringify(meta, null, 2));
-  for (const note of ['Fixed a save bug and more', '中文：修复存档读取问题', 'English: Fixed bugs\n中文：修复问题', 'x'.repeat(301)]) {
+  for (const note of ['TODO later', '修复存档读取问题', '中文：修复问题\nEnglish: Fixed bugs', 'x'.repeat(301)]) {
     const r = run(['upload', f.item, '--yes', '--changenote', note], {}, f);
     assert.equal(r.code, 1, `refused: ${note.slice(0, 20)}`);
     assert.match(r.err, /change note for this upload/);
@@ -201,11 +201,11 @@ test('the change note is required: check, pack and upload refuse a missing or on
   assert.equal(readMeta(f).publishedFileId, '0');
 });
 
-test('a bilingual --changenote replaces the stored note for that upload only', { skip }, () => {
+test('an English --changenote replaces the stored note for that upload only', { skip }, () => {
   const f = fixture();
   run(['init', f.item, '--app-id', '4348910', '--languages', 'english'], {}, f);
   fillIn(f);
-  const override = '中文：更新了物品说明。\nEnglish: Updated the item description.';
+  const override = 'Updated the item description.';
   const r = run(['upload', f.item, '--yes', '--changenote', override], {}, f);
   assert.equal(r.code, 0, r.text);
   const update = calls(f).find((x) => x.call === 'update');
@@ -250,7 +250,7 @@ test('first upload creates the item, saves its id at once, and a second upload o
   const updates = c.filter((x) => x.call === 'update');
   assert.deepEqual(updates.map((u) => u.language), ['english', 'schinese']);
   assert.equal(updates[0].visibility, 0, 'the first upload is public by default');
-  assert.equal(updates[0].changeNote, CHANGE_NOTE, 'the bilingual note is sent with the primary language');
+  assert.equal(updates[0].changeNote, CHANGE_NOTE, 'the note is sent with the primary language');
   assert.equal(updates[1].changeNote, null, 'the text-only update carries no change note');
   assert.match(first.out, new RegExp(`URL https://steamcommunity.com/sharedfiles/filedetails/\\?id=${FAKE_ITEM_ID}`));
 
@@ -1022,18 +1022,18 @@ test('preview --yes sends only previewPath and the change note, then reads the p
   for (const key of ['contentPath', 'title', 'visibility', 'tags', 'language', 'additionalPreviewPaths', 'removeAdditionalPreviewIndexes']) {
     assert.ok(sent[0][key] == null, `a preview-only update must not send ${key}`);
   }
-  assert.match(sent[0].changeNote, /^中文：预览图已更新。\nEnglish: The preview was updated\.$/);
+  assert.match(sent[0].changeNote, /^The preview was updated\.$/);
   assert.match(r.out, /PREVIEW_SET https:\/\/steam\.example\/preview-1\.gif/);
   assert.equal(readMeta(f).publishedFileId, FAKE_ITEM_ID, 'workshop.json keeps the item id');
 });
 
-test('preview uses previewPath of workshop.json and a custom bilingual change note', { skip }, () => {
+test('preview uses previewPath of workshop.json and a custom change note', { skip }, () => {
   const f = fixture();
   previewItem(f);
   const meta = readMeta(f);
   meta.previewPath = 'preview.gif';
   fs.writeFileSync(path.join(f.item, 'workshop', 'workshop.json'), JSON.stringify(meta, null, 2));
-  const note = '中文：换成新的动图预览。\nEnglish: Switched to the new animated preview.';
+  const note = 'Switched to the new animated preview.';
   const r = run(['preview', f.item, '--yes', '--no-verify', '--changenote', note], {}, f);
   assert.equal(r.code, 0, r.text);
   assert.ok(updates(f)[0].previewPath.endsWith('preview.gif'));
@@ -1053,7 +1053,7 @@ test('preview refuses bad input before Steam is called', { skip }, () => {
     [['preview', '--app', '4348910', '--item', FAKE_ITEM_ID, '--file', big, '--yes'], /1000001 bytes/],
     [['preview', '--app', '4348910', '--item', FAKE_ITEM_ID, '--file', txt, '--yes'], /must be one of/],
     [['preview', '--app', '4348910', '--item', FAKE_ITEM_ID, '--file', path.join(f.base, 'missing.gif'), '--yes'], /is missing/],
-    [['preview', '--app', '4348910', '--item', FAKE_ITEM_ID, '--file', gif, '--yes', '--changenote', 'only one line'], /change note/],
+    [['preview', '--app', '4348910', '--item', FAKE_ITEM_ID, '--file', gif, '--yes', '--changenote', '只有中文'], /change note/],
     [['preview', '--app', '4348910', '--yes'], /direct mode needs/],
     [['preview', f.item, '--app', '4348910', '--item', FAKE_ITEM_ID, '--file', gif, '--yes'], /exactly one of/],
   ];

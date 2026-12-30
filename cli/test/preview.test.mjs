@@ -23,7 +23,7 @@ test('preview sends only the preview path and the change note; content, title, t
     const [call] = submitted(session)
     assert.deepEqual(Object.keys(call[2]).sort(), ['changeNote', 'previewPath'])
     assert.ok(call[2].previewPath.endsWith(path.join('workshop', 'preview.png')))
-    assert.match(call[2].changeNote, /预览图已更新/)
+    assert.match(call[2].changeNote, /The preview was updated/)
 })
 
 test('preview refuses when Steam still lists the old preview after the update', async () => {

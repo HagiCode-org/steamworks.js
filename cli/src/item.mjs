@@ -12,7 +12,7 @@ export const MAX_DESCRIPTION_BYTES = 8000
 export const PREVIEW_MAX_BYTES = 1_000_000
 export const PREVIEW_WARN_BYTES = 1024 * 1024
 export const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif']
-export const PREVIEW_NOTE = '中文：预览图已更新。\nEnglish: The preview was updated.'
+export const PREVIEW_NOTE = 'The preview was updated.'
 // Steam's visibility values (UgcItemVisibility in client.d.ts), by the names workshop.json uses.
 export const VISIBILITY = { public: 0, friends: 1, hidden: 2, unlisted: 3 }
 export const hasOwnVisibility = (name) => typeof name === 'string' && hasOwn(VISIBILITY, name)
@@ -29,10 +29,8 @@ const LANGUAGE_ALIASES = {
 }
 
 const PLACEHOLDER = /TODO|\{\{/
-const HAN = /[一-鿿]/
-const ZH_LINE = /^中文[:：]\s*(.*)$/
-const EN_LINE = /^English[:：]\s*(.*)$/i
-export const CHANGE_NOTE_FORMAT = '中文：<中文说明>\nEnglish: <English description>'
+const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]/
+export const CHANGE_NOTE_FORMAT = '<English description>'
 export const CHANGE_NOTE_MAX_CHARS = 300
 
 export const byteLength = (text) => Buffer.byteLength(text, 'utf8')
@@ -78,24 +76,13 @@ export function composeTitle(code, segments, fallback) {
 export function changeNoteProblems(text) {
     if (typeof text !== 'string') return ['the change note must be text']
     const body = text.trim()
-    if (!body) return [`the change note is empty; write it as two lines: ${CHANGE_NOTE_FORMAT}`]
+    if (!body) return [`the change note is empty; write it in English: ${CHANGE_NOTE_FORMAT}`]
     const problems = []
     if (PLACEHOLDER.test(body)) problems.push('the change note still contains a placeholder (TODO or {{ }})')
     const length = [...body].length
     if (length > CHANGE_NOTE_MAX_CHARS) problems.push(`the change note is ${length} characters; keep it under ${CHANGE_NOTE_MAX_CHARS}`)
-    const lines = body.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
-    if (lines.length !== 2) {
-        problems.push(`the change note must be exactly two lines (${CHANGE_NOTE_FORMAT}); it has ${lines.length}`)
-        return problems
-    }
-    const zh = ZH_LINE.exec(lines[0])
-    const en = EN_LINE.exec(lines[1])
-    if (!zh) problems.push('line 1 must start with "中文：" followed by the Chinese text')
-    else if ((zh[1].match(/[一-鿿]/g) ?? []).length < 2) problems.push('the 中文 line needs Chinese text')
-    if (!en) problems.push('line 2 must start with "English:" followed by the English text')
-    else if ((en[1].match(/[A-Za-z]{2,}/g) ?? []).length < 2 || HAN.test(en[1])) {
-        problems.push('the English line needs English words and no Chinese characters')
-    }
+    if (CJK.test(body)) problems.push('the change note must be English only, with no Chinese characters or full-width punctuation')
+    else if ((body.match(/[A-Za-z]{2,}/g) ?? []).length < 2) problems.push('the change note needs English words')
     return problems
 }
 

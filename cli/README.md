@@ -44,7 +44,7 @@ The important fields of `workshop/workshop.json`:
 | `previewPath` | The main preview, relative to `workshop/` (default `preview.png`). |
 | `screenshots` | Extra screenshots, relative to `workshop/`. |
 | `tags` | Required. `[]` for none. |
-| `changeNote` | Required for `update`: two lines, `中文：…` then `English: …`, under 300 characters. |
+| `changeNote` | Required for `update`: English only (no Chinese), under 300 characters. |
 
 Limits are counted in UTF-8 bytes: a title is at most 128 bytes and a description at most 8000 bytes.
 

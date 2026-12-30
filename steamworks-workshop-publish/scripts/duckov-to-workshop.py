@@ -110,7 +110,7 @@ def main() -> None:
     ap.add_argument("--app-id", default="3167020", help="Steam AppID of the game (default: Escape from Duckov)")
     ap.add_argument("--descriptions", help="folder with <lang>.md files (default: assets/description)")
     ap.add_argument("--changenote", default="",
-                    help="change note for upload: two lines, \"中文：...\" then \"English: ...\" (checked by workshop.py)")
+                    help="change note for upload, English only (checked by workshop.py)")
     ap.add_argument("--force", action="store_true", help="replace an existing workshop/ folder")
     args = ap.parse_args()
 

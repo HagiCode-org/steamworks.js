@@ -23,7 +23,7 @@ export function capture() {
     }
 }
 
-const SAMPLE_CHANGE_NOTE = '中文：修复存档读取问题。\nEnglish: Fixed a save-loading bug.'
+const SAMPLE_CHANGE_NOTE = 'Fixed a save-loading bug.'
 
 // A complete, valid item folder: <root>/mod/{build,workshop}. Overrides are shallow-merged into workshop.json.
 export function makeItem(label, meta = {}) {

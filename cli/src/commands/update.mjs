@@ -12,11 +12,11 @@ export default {
     usage: 'update <item-dir> [--changenote TEXT] [--yes]',
     summary: 'Update the existing item named by publishedFileId: content, preview, tags, visibility and the change note.',
     options: {
-        changenote: { type: 'string', help: 'the bilingual change note for this update only (中文：…, then English: …)' },
+        changenote: { type: 'string', help: 'the English change note for this update only' },
         yes: { type: 'boolean', help: `send to Steam; also needs ${CONFIRM_ENV}=1 in the environment` },
     },
     notes: [
-        `Writes need --yes and ${CONFIRM_ENV}=1. The change note is required: a two-line 中文/English note.`,
+        `Writes need --yes and ${CONFIRM_ENV}=1. The change note is required: an English-only note.`,
     ],
     min: 1,
     max: 1,

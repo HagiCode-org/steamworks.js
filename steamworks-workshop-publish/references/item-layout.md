@@ -36,7 +36,7 @@ Create it with `workshop.py init <item-dir> --app-id <AppID> --languages english
   "tags": ["Mod", "Gameplay"],
   "screenshots": ["screens/01-menu.png", "screens/02-ingame.png"],
   "videos": [{ "youtubeId": "dQw4w9WgXcQ", "title": "Demo (English)" }],
-  "changeNote": "中文：修复存档读取问题，优化加载速度。\nEnglish: Fixed a save-loading bug and improved load speed."
+  "changeNote": "Fixed a save-loading bug and improved load speed."
 }
 ```
 
@@ -55,7 +55,7 @@ Create it with `workshop.py init <item-dir> --app-id <AppID> --languages english
 | `tags` | **Required** (`[]` for none). The Steam Workshop tags of this game, each name exactly as Steam writes it. Tags are per game: this skill never picks, guesses or copies them. `check` verifies each one against the list Steam declares for `appId` (the game's Workshop page, `readytouse_tags`, cached 24 hours); `workshop.py tags <item-dir>` prints that list. Sent with every `upload --yes`: an empty list clears the tags on Steam. |
 | `screenshots` | Optional list of extra screenshots (Steam additional previews), relative to `workshop/`. Types `.png .jpg .jpeg .gif` (this skill's rule). File names must be unique: Steam lists them by name. Sent with `images upload --yes`; removed with `images remove <file-name> --yes`, which also drops the entry here. |
 | `videos` | Optional list of `{"youtubeId", "title"}`: the YouTube videos shown on the item page. `upload --yes` sends each id Steam does not list yet as an additional preview video (unverified until a confirmed run; see SKILL.md, Videos). `youtubeId` is the 11-character id (not a URL); ids are unique; `title` is required. `workshop.py videos list <item-dir> [--remote]` shows them and what Steam lists. |
-| `changeNote` | **Required.** The change note sent with every `upload --yes`: exactly two lines, `中文：<中文说明>` then `English: <English description>`, at most 300 characters in all, no `TODO`. `--changenote` replaces it for one upload and must pass the same rule. Checked by `check`, `pack` and `upload`. |
+| `changeNote` | **Required.** The change note sent with every `upload --yes`: English only (no Chinese), at most 300 characters, no `TODO`. `--changenote` replaces it for one upload and must pass the same rule. Checked by `check`, `pack` and `upload`. |
 
 ## Visibility names
 
@@ -88,7 +88,7 @@ Values come from the steamworks.js typings (`UgcItemVisibility`).
 
 - Nothing is sent unless `upload` gets `--yes`.
 - `check` stops when `tags` is missing, is not a list of exact names, repeats a name, or names a tag Steam does not declare for `appId`. When the declared list cannot be read (no page, no cache, no `WORKSHOP_TAGS_FILE`), it stops too, rather than skipping the comparison.
-- `changeNote` must be the bilingual two-line note (see the publish skill's Change note section); `check`, `pack` and `upload` refuse anything else, including an empty note.
+- `changeNote` must be an English-only note (see the publish skill's Change note section); `check`, `pack` and `upload` refuse anything else, including an empty note.
 - `publishedFileId` changes only from `"0"` to the id Steam returns for a new item.
 - A failed upload after creation keeps the id; run the same command again, which updates that item.
 - A `.git` folder in the upload is refused.

@@ -5,7 +5,7 @@
     workshop.py check  <item-dir>
     workshop.py tags   <item-dir>
     workshop.py pack   <item-dir>
-    workshop.py upload <item-dir> [--visibility V] [--changenote T] [--yes]   (T: the bilingual change note, required)
+    workshop.py upload <item-dir> [--visibility V] [--changenote T] [--yes]   (T: the English change note, required)
     workshop.py status <item-dir> [--remote]
     workshop.py images list   <item-dir>
     workshop.py images upload <item-dir> [--yes]
@@ -26,7 +26,7 @@ language is its own entry there, never joined (locales.py). `upload` is the one 
 not run by hand for publishing: run the dry run first, show the plan, and run `upload --yes` with WORKSHOP_WRITE_CONFIRMED=1
 only after the user confirms it.
 
-Every upload carries a change note: two lines, "中文：..." then "English: ..." (locales.py). It is required in
+Every upload carries a change note in English only, with no Chinese (locales.py). It is required in
 workshop.json ("changeNote") and checked by `check`, `pack` and `upload`; `--changenote` must pass the same rule.
 
 Tags are per game and never chosen by this skill. workshop.json must name them in "tags" (an empty list for none), and
@@ -82,7 +82,7 @@ YOUTUBE_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")  # a YouTube video id; Steam tak
 SCREENSHOT_EXT = {".png", ".jpg", ".jpeg", ".gif"}  # the image types this skill accepts for extra screenshots
 PREVIEW_EXT = SCREENSHOT_EXT                         # and for the main preview (a GIF is an animated preview)
 PREVIEW_BUDGET = 1_000_000                           # bytes; Steam documents under 1 MB for a preview file
-PREVIEW_NOTE = "中文：预览图已更新。\nEnglish: The preview was updated."  # the default change note of `preview`
+PREVIEW_NOTE = "The preview was updated."  # the default change note of `preview`
 
 
 class Fail(Exception):
@@ -379,7 +379,7 @@ def cmd_init(args) -> None:
         "contentPath": "TODO folder to upload, relative to workshop/",
         "previewPath": "preview.png",
         "tags": [],  # set from `workshop.py tags`; the skill never picks tags, and an empty list is reported by check
-        "changeNote": "",  # required: "中文：..." line, then "English: ..." line (checked by check, pack and upload)
+        "changeNote": "",  # required: English only (checked by check, pack and upload)
     }
     save(meta, p)
     shutil.copy2(TEMPLATES / "gitignore", p["meta_dir"] / ".gitignore")
@@ -805,7 +805,7 @@ def cmd_preview(args) -> None:
 
 # --------------------------------------------------------------------------- artwork (validation run)
 
-ARTWORK_NOTE = "中文：验证用美术作品。\nEnglish: Validation artwork item."  # the default change note of `artwork`
+ARTWORK_NOTE = "Validation artwork item."  # the default change note of `artwork`
 ARTWORK_DESCRIPTION = "Private validation item for the Artwork check. Not for publication."
 UNVERIFIED = "unverified"
 # The fixed outcome list of `artwork`. Every one starts as unverified; a run changes it only on what it observed.
@@ -947,7 +947,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("upload", help="validate, stage and (with --yes) publish or update the item")
     s.add_argument("item_dir")
     s.add_argument("--visibility", choices=sorted(VISIBILITY), help="override workshop.json for this upload only")
-    s.add_argument("--changenote", help="change note for this upload, two lines: \"中文：...\" then \"English: ...\" "
+    s.add_argument("--changenote", help="change note for this upload, English only "
                                         "(default: changeNote in workshop.json)")
     s.add_argument("--yes", action="store_true", help="actually submit to Steam (without it, nothing is sent)")
     s.set_defaults(fn=cmd_upload)
@@ -959,7 +959,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--item", help="direct mode: the existing Workshop item id")
     s.add_argument("--manifest", help="batch mode: a JSON list of {app, id, preview[, name]}; relative previews resolve next to the file")
     s.add_argument("--only", help="with --manifest: comma-separated item ids to act on")
-    s.add_argument("--changenote", help=f"two-line bilingual change note (default: {PREVIEW_NOTE!r})")
+    s.add_argument("--changenote", help=f"English-only change note (default: {PREVIEW_NOTE!r})")
     s.add_argument("--check", action="store_true", help="read each item from Steam (owner, app, current preview); sends nothing")
     s.add_argument("--yes", action="store_true", help="actually replace the previews on Steam (without it, nothing is sent)")
     s.add_argument("--no-verify", action="store_true", help="do not download the live preview afterwards to compare it")
@@ -997,7 +997,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--image", required=True, help="the one image to upload; use a GIF to test animated acceptance")
     s.add_argument("--title", required=True, help="the English title of the private item (at most 128 UTF-8 bytes)")
     s.add_argument("--description", help=f"the English description (default: {ARTWORK_DESCRIPTION!r})")
-    s.add_argument("--changenote", help=f"two-line bilingual change note (default: {ARTWORK_NOTE!r})")
+    s.add_argument("--changenote", help=f"English-only change note (default: {ARTWORK_NOTE!r})")
     s.add_argument("--yes", action="store_true", help="actually create the private item on Steam (also needs WORKSHOP_WRITE_CONFIRMED=1)")
     s.set_defaults(fn=cmd_artwork)
     return parser

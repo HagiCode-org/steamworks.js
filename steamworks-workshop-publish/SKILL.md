@@ -65,20 +65,19 @@ Tags belong to each game, so this skill never adds, guesses or copies them. The 
 
 ## Change note (更新说明)
 
-Every upload carries a change note, and it is required: `check`, `pack` and `upload` refuse an item without one, and `upload --changenote` must pass the same rule. Steam takes one change note per submission, so the Chinese and English notes go into the same text, in this shape (two lines, Chinese first):
+Every upload carries a change note, and it is required: `check`, `pack` and `upload` refuse an item without one, and `upload --changenote` must pass the same rule. **The change note is written in English only** (no Chinese, whatever language the user writes in):
 
 ```
-中文：修复存档读取问题，优化加载速度。
-English: Fixed a save-loading bug and improved load speed.
+Fixed a save-loading bug and improved load speed.
 ```
 
 The rule (`locales.change_note_problems`, the same one for `workshop.json` and `--changenote`):
 
-- Exactly two non-empty lines. The first starts with `中文：` (or `中文:`) and has Chinese text; the second starts with `English:` and has English words and no Chinese characters.
+- English words, with no Chinese characters or full-width punctuation.
 - Short: at most 300 characters for the whole note, with no `TODO` or `{{ }}` placeholder.
 - The note is stored in `workshop/workshop.json` as `changeNote`. A `--changenote` value replaces it for one upload only.
 
-Write the note from what changed in this build, in one or two short sentences per language. The note is sent with the primary language's content update only; the text-only updates for the other language carry no change note. The Steam page's rendering of the line break is not verified by these scripts.
+Write the note from what changed in this build, in one or two short sentences. The note is sent with the primary language's content update only; the text-only updates for the other language carry no change note.
 
 ## Scripts
 

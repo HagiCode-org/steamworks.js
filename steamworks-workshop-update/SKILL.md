@@ -14,7 +14,7 @@ The update uses the same scripts and storage layout as publishing. Read [`steamw
 1. **Item identity:** `workshop/workshop.json` holds the intended `publishedFileId` (not `"0"`), and `appId` is the app that owns the item. Run `workshop.py status <item-dir> --remote`: it must return that id, and its owner must be the user's account.
 2. **Content:** `workshop.py check <item-dir>` passes, and `pack` lists exactly the files the user intends. Check the file list for stray or secret files.
 3. **Preview:** `previewPath` points to the intended image.
-4. **Change note:** `changeNote` (or `--changenote`) is the required bilingual note: a `中文：` line, then an `English: ` line, short, saying what changed. Both lines are written by the agent from the user's change; the scripts refuse any other shape.
+4. **Change note:** `changeNote` (or `--changenote`) is required and written in **English only**, short, saying what changed. The agent writes it from the user's change; the scripts refuse Chinese.
 5. **Current state:** note `timeUpdated` from `status --remote` so the post-update check can show a change.
 6. **Locales and titles:** run the dry-run `upload` and read its `skip:` lines and `title` lines. Only English and Simplified Chinese are sent; each skipped language is not sent, and each title is the one the user approved, in its own language only.
 
@@ -56,7 +56,7 @@ python3 <skill>/steamworks-workshop-publish/scripts/workshop.py preview <item-di
 ```
 
 - **Checks it makes itself:** the file is PNG, JPG or GIF and at most 1,000,000 bytes; the item id is an existing one (never `0`); the item is owned by the logged-in account and belongs to the app given; afterwards the item is read back and the run fails if Steam still lists the old preview, then the live preview is downloaded and compared with the local file (a byte-identical result is reported; a re-encoded one is flagged for a look).
-- **Change note:** the two-line bilingual note is required here too. The default is `中文：预览图已更新。` / `English: The preview was updated.`; pass `--changenote` for another.
+- **Change note:** required here too, English only. The default is `The preview was updated.`; pass `--changenote` for another.
 - **Many items:** run the dry run and `--check` for the whole manifest first, send one low-traffic item with `--only <id>` and look at the result, then send the rest. A batch stops after three items fail in a row.
 - **An animated GIF** works as the main preview. Its first frame is what a static thumbnail shows, so make that frame the full still picture.
 - **Verify:** `status <item-dir> --remote` is for items with a folder; otherwise rely on the `verified:` line and `--check`. Report those lines, not just "done".

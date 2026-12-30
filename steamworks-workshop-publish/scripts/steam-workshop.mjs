@@ -5,13 +5,13 @@
 // schinese languages and refuses any other one before it contacts Steam.
 //
 //   node steam-workshop.mjs publish --app <AppID> --item <id|0> --content <dir> --preview <png> \
-//        --translations <json> [--tags a,b] [--visibility public|friends|hidden|unlisted] (default public) [--changenote <中文：…\nEnglish: …>] \
+//        --translations <json> [--tags a,b] [--visibility public|friends|hidden|unlisted] (default public) [--changenote <English note>] \
 //        [--file-type community|art|screenshot|video|collection|web-guide|integrated-guide] (only with --item 0; default community) \
 //        [--videos <youtubeId>,<youtubeId>]
 //   node steam-workshop.mjs add-previews --app <AppID> --item <id> --files <json>   (json: array of absolute image paths)
 //   node steam-workshop.mjs remove-previews --app <AppID> --item <id> --indexes <json>   (json: array of 0-based indexes into additionalPreviews)
 //   node steam-workshop.mjs info --app <AppID> --item <id>
-//   node steam-workshop.mjs set-preview --app <AppID> --item <id> --preview <image> [--changenote <中文：…\nEnglish: …>] [--check]
+//   node steam-workshop.mjs set-preview --app <AppID> --item <id> --preview <image> [--changenote <English note>] [--check]
 //
 // --translations: [{"language", "title", "description"}, ...]; the first entry is the primary language and is sent with
 // the content. Every other entry is sent as its own text-only update, so each player sees one language, never a mix.
@@ -244,7 +244,7 @@ if (command === 'info') {
   const preview = path.resolve(need('preview'));
   const visibilityName = opt('visibility') ?? 'public';
   const changeNote = opt('changenote') ?? '';
-  if (!changeNote.trim()) fail('--changenote is required: a change note with a "中文：" line and an "English: " line');
+  if (!changeNote.trim()) fail('--changenote is required: an English-only change note');
   const tagsArg = opt('tags');
   const tags = tagsArg === undefined ? undefined : tagsArg.split(',').map((t) => t.trim()).filter(Boolean);
   if (!(visibilityName in VISIBILITY)) fail(`--visibility must be one of ${Object.keys(VISIBILITY).join(', ')}`);
@@ -321,7 +321,7 @@ if (command === 'info') {
   const changeNote = opt('changenote') ?? '';
   const preview = path.resolve(need('preview'));
   if (!existsSync(preview)) fail(`${preview} does not exist`);
-  if (!checkOnly && !changeNote.trim()) fail('--changenote is required: a change note with a "中文：" line and an "English: " line');
+  if (!checkOnly && !changeNote.trim()) fail('--changenote is required: an English-only change note');
   try {
     const me = String(client.localplayer.getSteamId().steamId64);
     const before = await client.workshop.getItem(BigInt(item), {});

@@ -31,16 +31,16 @@ test('update requires a change note; an empty one is refused before any Steam ca
 
 test('--changenote replaces the stored note for one update and must pass the same rule', async () => {
     const item = makeItem('upd-override', { publishedFileId: '77' })
-    const bad = await run(['update', item, '--changenote', 'one line only'])
+    const bad = await run(['update', item, '--changenote', '只有中文'])
     assert.equal(bad.code, 1)
     const session = fakeSession({ items: { 77: steamItem(77) } })
     const io = capture()
-    const code = await main(['update', item, '--yes', '--changenote', '中文：新的修复。\nEnglish: New fix applied.'], {
+    const code = await main(['update', item, '--yes', '--changenote', 'New fix applied.'], {
         stdout: io.stdout, stderr: io.stderr, env: WRITE_ENV, steam: fakeSteam(session),
     })
     assert.equal(code, 0, io.err)
     const primary = submitted(session)[0]
-    assert.equal(primary[2].changeNote, '中文：新的修复。\nEnglish: New fix applied.')
+    assert.equal(primary[2].changeNote, 'New fix applied.')
     assert.equal(readMeta(item).changeNote.includes('New fix'), false, 'workshop.json keeps its own note')
 })
 

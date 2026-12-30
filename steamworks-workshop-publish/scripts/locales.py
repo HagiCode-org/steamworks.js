@@ -7,7 +7,7 @@ duckov-to-workshop.py import it from this folder. Standard library only.
     normalize_titles(raw)                  -> ({steam code: segment}, problems) for the optional "titles" object
     compose(language, segments, fallback)  -> the title Steam stores for that language
     skip_line(code)                        -> the one-line report for a skipped locale
-    change_note_problems(text)             -> [] when the change note is a short Chinese + English note, else the reasons
+    change_note_problems(text)             -> [] when the change note is a short English-only note, else the reasons
 """
 from __future__ import annotations
 
@@ -69,37 +69,36 @@ def skip_line(code: str) -> str:
     return f"skip: {code} (not en or zh-CN; not uploaded)"
 
 
-# The change note (Steam "change notes" of an update): one short text with the Chinese line first and the English line
-# second. Steam takes one change note per submission, so both languages go into the same text.
-CHANGE_NOTE_FORMAT = "中文：<中文说明>\nEnglish: <English description>"
-CHANGE_NOTE_EXAMPLE = "中文：修复存档读取问题，优化加载速度。\nEnglish: Fixed a save-loading bug and improved load speed."
+# The change note (Steam "change notes" of an update): one short text in English only. Steam takes one change note per
+# submission and shows it to every visitor, so it carries no Chinese.
+CHANGE_NOTE_FORMAT = "<English description>"
+CHANGE_NOTE_EXAMPLE = "Fixed a save-loading bug and improved load speed."
 CHANGE_NOTE_MAX = 300  # characters in the whole note: a short note, this skill's rule (not a documented Steam limit)
-_HAN = re.compile(r"[\u4e00-\u9fff]")
-_ZH_LINE = re.compile(r"中文[:：]\s*(.*)")
-_EN_LINE = re.compile(r"English[:：]\s*(.*)", re.IGNORECASE)
+_CJK = re.compile(r"[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]")  # Chinese characters and full-width marks
 _PLACEHOLDER = re.compile(r"TODO|\{\{")
 
 
 def change_note_problems(text) -> list[str]:
     """Return the reasons a change note is not acceptable; an empty list means it is.
 
-    The note is exactly two non-empty lines: the first starts with "中文：" and has Chinese text, the second starts with
-    "English:" and has English text and no Chinese. It is at most CHANGE_NOTE_MAX characters and has no placeholder.
+    The note is English only: it has English words and no Chinese characters or full-width punctuation. It is at most
+    CHANGE_NOTE_MAX characters and has no placeholder.
     """
     if not isinstance(text, str):
         return ["the change note must be text"]
     body = text.strip()
     if not body:
-        return [f"the change note is empty; write it as two lines: {CHANGE_NOTE_FORMAT}"]
+        return [f"the change note is empty; write it in English: {CHANGE_NOTE_FORMAT}"]
     problems: list[str] = []
     if _PLACEHOLDER.search(body):
         problems.append("the change note still contains a placeholder (TODO or {{ }})")
     if len(body) > CHANGE_NOTE_MAX:
         problems.append(f"the change note is {len(body)} characters; keep it under {CHANGE_NOTE_MAX}")
-    lines = [line.strip() for line in body.splitlines() if line.strip()]
-    if len(lines) != 2:
-        problems.append(f"the change note must be exactly two lines ({CHANGE_NOTE_FORMAT}); it has {len(lines)}")
-        return problems
+    if _CJK.search(body):
+        problems.append("the change note must be English only, with no Chinese characters or full-width punctuation")
+    elif len(re.findall(r"[A-Za-z]{2,}", body)) < 2:
+        problems.append("the change note needs English words")
+    return problems
     zh, en = _ZH_LINE.fullmatch(lines[0]), _EN_LINE.fullmatch(lines[1])
     if zh is None:
         problems.append('line 1 must start with "中文：" followed by the Chinese text')
