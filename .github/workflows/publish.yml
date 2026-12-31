@@ -137,8 +137,6 @@ jobs:
           if-no-files-found: error
 
   build-mac:
-    # PAUSED (macOS): disabled for now. Remove this `if` (and restore `build-mac` in deploy `needs`) to re-enable.
-    if: ${{ false }}
     runs-on: macos-latest
 
     steps:
@@ -219,8 +217,7 @@ jobs:
     if: ${{ github.repository == 'HagiCode-org/steamworks.js' && github.event_name == 'push' }}
 
     runs-on: ubuntu-latest
-    # PAUSED (macOS): build-mac is not required while it is paused.
-    needs: [build]
+    needs: [build, build-mac]
     permissions:
       contents: read
       id-token: write
@@ -282,11 +279,7 @@ jobs:
           echo "- Root directory:" && ls
           echo "- Dist directory:" && ls -R dist
 
-      # PAUSED (macOS): the macOS binaries are not built, so the prepack guard must not require them.
-      # Remove STEAMWORKS_PACK_SKIP_OSX when build-mac is re-enabled.
       - run: npm publish --tag ${{ steps.get_version.outputs.is_release == 'true' && 'latest' || 'dev' }}
-        env:
-          STEAMWORKS_PACK_SKIP_OSX: "1"
 
   cli-test:
     # Offline tests of the swjs CLI and the CLI package's file list. It runs on every event this workflow handles, pull

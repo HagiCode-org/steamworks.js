@@ -13,7 +13,7 @@
 - `build.js`: copies the Steam redistributable from `vendor/steamworks-rs/steamworks-sys/lib/steam/redistributable_bin/<folder>` into `dist/<folder>`, then runs `napi build` for the chosen target. It passes `--dts ../../client.d.ts`, so the build regenerates `client.d.ts`.
 - `index.js` loads `dist/<win64|linux64|osx>/steamworksjs.<triple>.node`. Supported: win32-x64, linux-x64, darwin-x64, darwin-arm64.
 - Type declarations: `client.d.ts` is generated and tracked in git. `index.d.ts` and `callbacks.d.ts` are hand-written.
-- `scripts/check-package.js`: the `prepack` guard. It fails if a platform's native module or the Steam redistributable is missing, or if `package.json` still has `0.0.1`.  `STEAMWORKS_PACK_SKIP_OSX=1` drops the macOS files from the check; `publish.yml` sets it while the macOS build is paused.
+- `scripts/check-package.js`: the `prepack` guard. It fails if a platform's native module or the Steam redistributable is missing, or if `package.json` still has `0.0.1`.
 - `cli/`: the `swjs` command line, a separate npm package `@hagicode/steamworks-js-cli` with its own `package.json`, `package-lock.json` and `files` list (`bin/`, `src/`, `README.md`, `LICENSE`). Entry `bin/swjs.mjs`; the router and commands are in `src/`, the Steam calls only in `src/steam.mjs`, the write guard in `src/confirm.mjs`. `tml-publish` (tModLoader mods) is `src/commands/tml-publish.mjs` with its logic in `src/tml.mjs`. Its `prepack` guard is `cli/scripts/check-package.mjs`, which refuses the placeholder version and an unpinned `@hagicode/steamworks.js` dependency. It depends on `@hagicode/steamworks.js` for the native binding and is not part of the root package.
 - `test/`: Node smoke scripts (`offline-smoke-test.js`, `auth.js`, `workshop.js`, ...), `test/electron/` app, `test/typescript/` type-check project.
 - Agent skills (Steam Workshop workflows): one top-level folder per skill, each with `SKILL.md` plus `scripts/`, `references/` and `templates/` where needed. Folders: `steamworks-js/` (router), `steamworks-workshop-publish/`, `steamworks-workshop-update/`, `steamworks-workshop-query/`, `steamworks-workshop-client-state/`, `steamworks-workshop-stats/`.
@@ -49,7 +49,7 @@
 
 ## Build, test, format
 
-- Needs Node, pnpm, Rust, Clang, and an initialized `vendor/steamworks-rs`. Run `pnpm install`, then `pnpm run build:debug` (or `pnpm run build` for `--release`). Build only your own platform locally; CI builds the Windows and Linux targets (the macOS build is paused in `publish.yml`). `pnpm run prune` removes `dist`, `target` and `client.d.ts`.
+- Needs Node, pnpm, Rust, Clang, and an initialized `vendor/steamworks-rs`. Run `pnpm install`, then `pnpm run build:debug` (or `pnpm run build` for `--release`). Build only your own platform locally; CI builds the Windows, Linux and macOS (x64 and arm64) targets. `pnpm run prune` removes `dist`, `target` and `client.d.ts`.
 - Format: `pnpm run format` (`cargo clippy --fix --allow-staged && cargo fmt`). CI runs `cargo fmt --all --check` and `cargo clippy`.
 - Offline check, no Steam client needed: `pnpm run test:offline`.
 - CLI tests, no Steam client needed: `node --test cli/test/*.test.mjs` from the repository root (the command `cli-test` in `publish.yml` runs). They use fake sessions and fake binding folders; nothing they run reaches Steam, and they need no `npm install`.

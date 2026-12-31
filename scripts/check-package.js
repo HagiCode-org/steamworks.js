@@ -2,8 +2,6 @@
 // binary for one of the supported platforms, or with the placeholder version committed in package.json.
 //
 // Local dry runs can relax the checks with STEAMWORKS_PACK_CHECK=loose (problems become warnings). CI never sets it.
-// STEAMWORKS_PACK_SKIP_OSX=1 drops the macOS files from the list while the macOS build is paused (see publish.yml).
-// Remove it from the workflow when build-mac is re-enabled.
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -11,9 +9,7 @@ const root = path.join(__dirname, '..')
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const loose = process.env.STEAMWORKS_PACK_CHECK === 'loose'
 
-const skipOsx = process.env.STEAMWORKS_PACK_SKIP_OSX === '1'
-
-const allRequired = [
+const required = [
     'index.js',
     'index.d.ts',
     'client.d.ts',
@@ -29,9 +25,6 @@ const allRequired = [
     'dist/osx/steamworksjs.darwin-arm64.node',
     'dist/osx/libsteam_api.dylib',
 ]
-
-const required = skipOsx ? allRequired.filter((file) => !file.startsWith('dist/osx/')) : allRequired
-if (skipOsx) console.warn('check-package: warning: macOS files are not required (STEAMWORKS_PACK_SKIP_OSX=1)')
 
 const problems = required
     .filter((file) => !fs.existsSync(path.join(root, file)))
