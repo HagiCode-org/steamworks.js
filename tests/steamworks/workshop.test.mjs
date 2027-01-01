@@ -85,7 +85,8 @@ module.exports = { init(appId) { log({ call: 'init', appId }); return client; },
 `;
 
 function fixture() {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'steamworks-workshop-'));
+  // realpath: macOS puts the temp folder behind the /var -> /private/var link, and workshop.py reports resolved paths.
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'steamworks-workshop-')));
   const fakeDir = path.join(base, 'steamworks.js');
   fs.mkdirSync(fakeDir);
   fs.writeFileSync(path.join(fakeDir, 'index.js'), FAKE_STEAMWORKS);
