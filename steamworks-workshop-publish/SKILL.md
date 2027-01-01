@@ -5,7 +5,7 @@ description: "Publish a new Steam Workshop item or update one with steamworks.js
 
 # steamworks-workshop-publish
 
-**Impact: submits remote content.** Nothing is sent to Steam unless `upload` gets `--yes`, and a submitted update cannot be cancelled. Every `--yes` that writes to Steam (`upload`, `preview`, `images upload`, `images remove`) also needs `WORKSHOP_WRITE_CONFIRMED=1`, which the caller sets only after the user confirms the dry run (see [Confirmed writes](#confirmed-writes)). Before `--yes`, confirm with the user: the account, the AppID, the item (new, or which `publishedFileId`), the visibility, the files, and the preview.
+**Impact: submits remote content.** Nothing is sent to Steam unless `upload` gets `--yes`, and a submitted update cannot be cancelled. Every `--yes` that writes to Steam (`upload`, `preview`, `images upload`, `images remove`, `videos remove`) also needs `WORKSHOP_WRITE_CONFIRMED=1`, which the caller sets only after the user confirms the dry run (see [Confirmed writes](#confirmed-writes)). Before `--yes`, confirm with the user: the account, the AppID, the item (new, or which `publishedFileId`), the visibility, the files, and the preview.
 
 Complete the setup in [`steamworks-js`](../steamworks-js/SKILL.md) first: Node, `@hagicode/steamworks.js` 0.1.4 or later installed globally (or `STEAMWORKS_JS`), a running logged-in Steam client, and an account that owns the app. Screenshot uploads need 0.1.4 or later, and removing screenshots needs 0.1.5 or later; the scripts refuse older builds.
 
@@ -35,7 +35,7 @@ it contacts Steam, and it is not run by hand to publish.
 ## Confirmed writes
 
 Every command that writes to Steam takes `--yes` and needs `WORKSHOP_WRITE_CONFIRMED=1` in its environment: `upload`, `preview`
-(every mode), `images upload`, `images remove` and `artwork`. Without the variable, `--yes` is refused before anything is read or staged.
+(every mode), `images upload`, `images remove`, `videos remove` and `artwork`. Without the variable, `--yes` is refused before anything is read or staged.
 Dry runs (no `--yes`) and the read-only commands (`check`, `pack`, `tags`, `status`, `images list`, `videos list`, `preview --check`)
 need no variable and send nothing.
 
@@ -98,6 +98,7 @@ Run from any directory; `<item-dir>` is the folder that owns the item.
 | `scripts/workshop.py preview <item-dir> [--file IMAGE] [--changenote T]` (or `--app N --item ID --file IMAGE`, or `--manifest FILE [--only IDS]`) | Dry run: prints which items get which preview file and the change note. `--check` reads each item from Steam (owner, app, current preview) and sends nothing. | Dry run; read-only with `--check` |
 | `scripts/workshop.py preview ... --yes` | Replaces **only the main preview** of existing items, in one update each. Sends no content, title, description, tags or visibility (`upload` resends all of them). Refuses an item the logged-in account does not own or that belongs to another app, reads the item back and fails if Steam still lists the old preview, then downloads the live preview and compares it with the local file. PNG, JPG or GIF (an animated GIF is allowed), at most 1,000,000 bytes. Needs `WORKSHOP_WRITE_CONFIRMED=1`. | **Yes**, with the variable |
 | `scripts/workshop.py videos list <item-dir> [--remote]` | Lists the `videos` in `workshop.json` with their YouTube links; with `--remote` also says which ones Steam shows and which Steam shows that are not listed. | Read-only |
+| `scripts/workshop.py videos remove <item-dir> <youtube-id>... [--yes]` | Removes the named videos from the item on Steam, in one update (steamworks.js `removeAdditionalPreviewIndexes`, 0.1.5 or later). Each id must be on Steam now (`videos list --remote`). Also drops them from `videos` in `workshop.json`. The YouTube video itself is untouched. Put `--` before an id that starts with `-`. | Dry run; **Yes** with `--yes` and `WORKSHOP_WRITE_CONFIRMED=1` |
 | `scripts/workshop.py artwork --app-id N --image FILE --title T [--description D] [--changenote T]` | Validation: prints the plan for one **private** Art item with that one image (a GIF tests animated acceptance). Sends nothing; the report marks every outcome unverified. See [Artwork validation](#artwork-validation). | Dry run |
 | `scripts/workshop.py artwork ... --yes` | Creates the private Art item, uploads the image, reads the item back and prints the outcome report. | **Yes**, with `--yes` and `WORKSHOP_WRITE_CONFIRMED=1` |
 | `scripts/workshop.py images remove <item-dir> <file-name>... [--yes]` | Removes the named screenshots from the item on Steam, in one update. Each name must be on Steam now (`images list`); an unknown name stops the run. Changes no content or title. With `--yes`, also drops those entries from `screenshots` in `workshop.json`. | Dry run; **Yes** with `--yes` and `WORKSHOP_WRITE_CONFIRMED=1` |

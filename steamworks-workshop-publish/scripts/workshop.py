@@ -11,6 +11,7 @@
     workshop.py images upload <item-dir> [--yes]
     workshop.py images remove <item-dir> <file-name>... [--yes]
     workshop.py videos list   <item-dir> [--remote]
+    workshop.py videos remove <item-dir> <youtube-id>... [--yes]
     workshop.py artwork --app-id N --image FILE --title T [--yes]   (a private Art item with one image; a validation run)
 
 <item-dir> is the folder that owns the item (for a mod: its own folder). Its metadata lives in <item-dir>/workshop/
@@ -56,7 +57,7 @@ import workshop_tags  # the tags Steam declares per AppID; sits next to this fil
 SCHEMA = 1
 VISIBILITY = {"public": 0, "friends": 1, "hidden": 2, "unlisted": 3}  # hidden = Steam "Private"
 DEFAULT_VISIBILITY = "public"  # every new item is public unless the user asks for a private test
-# Every write to Steam with --yes (upload, preview, images upload, images remove) also needs CONFIRM_ENV=1. The caller sets
+# Every write to Steam with --yes (upload, preview, images upload, images remove, videos remove) also needs CONFIRM_ENV=1. The caller sets
 # it only after the dry run was shown to the user and the user confirmed the plan (see SKILL.md, Confirmed writes).
 # The script cannot check who set it: this is a guard against accidental writes, not an authorization check.
 CONFIRM_ENV = "WORKSHOP_WRITE_CONFIRMED"
@@ -682,6 +683,44 @@ def cmd_images_remove(args) -> None:
     print(f"workshop.json  {len(drop)} entr{'y' if len(drop) == 1 else 'ies'} removed from \"screenshots\"")
 
 
+def cmd_videos_remove(args) -> None:
+    if args.yes:
+        require_confirmed_write("videos remove")
+    meta, p = load(args.item_dir)
+    check_or_fail(meta, p)
+    if len(set(args.ids)) != len(args.ids):
+        raise Fail("the same video id is given twice")
+    remote = remote_info(meta)["additionalPreviews"]
+    on_steam = [x["urlOrVideoId"] if x.get("previewType") == "youtube" else None for x in remote]
+    absent = [v for v in args.ids if v not in on_steam]
+    if absent:
+        raise Fail(f"Steam does not list video {', '.join(absent)} for item {meta['publishedFileId']}; `videos list --remote` shows what it lists")
+    indexes = [on_steam.index(v) for v in args.ids]  # 0-based positions in the list Steam returned just now
+    print(f"item       {meta['publishedFileId']}")
+    for v, i in zip(args.ids, indexes):
+        print(f"  to remove  [{i}] {v}")
+    listed = meta.get("videos", [])
+    keep = [v for v in listed if v["youtubeId"] not in args.ids]
+    if len(keep) != len(listed):
+        print("  workshop.json  the same ids are removed from \"videos\" too, so `upload` does not add them back")
+    if not args.yes:
+        print("dry run: nothing was sent to Steam. Re-run with --yes to remove these videos from the item.")
+        return
+    p["build"].mkdir(parents=True, exist_ok=True)
+    listing = p["build"] / "video-removal.json"
+    listing.write_text(json.dumps(indexes, indent=2) + "\n", "utf-8")
+    cmd = ["node", str(STEAM_SCRIPT), "remove-previews", "--app", str(meta["appId"]),
+           "--item", str(meta["publishedFileId"]), "--indexes", str(listing)]
+    r = subprocess.run(cmd, capture_output=True, **TEXT_KW)
+    sys.stdout.write(r.stdout)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        raise Fail(f"removing videos failed (exit {r.returncode}); run `videos list --remote` to see what Steam lists; workshop.json is unchanged")
+    if len(keep) != len(listed):
+        meta["videos"] = keep
+        save(meta, p)
+
+
 def preview_targets(args) -> list[dict]:
     """The items `preview` acts on: [{name, app, id, file}], from an item folder, from --app/--item/--file, or from a manifest."""
     given = [bool(args.item_dir), bool(args.manifest), args.item is not None or args.app is not None]
@@ -985,12 +1024,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--yes", action="store_true", help="actually remove them on Steam")
     s.set_defaults(fn=cmd_images_remove)
 
-    s = sub.add_parser("videos", help="Workshop videos (YouTube ids): list them (read-only; upload sends the listed ones)")
+    s = sub.add_parser("videos", help="Workshop videos (YouTube ids): list or remove them (upload sends the listed ones)")
     videos = s.add_subparsers(dest="videos_cmd", required=True)
     s = videos.add_parser("list", help="list the videos in workshop.json with their YouTube links; --remote also compares with Steam")
     s.add_argument("item_dir")
     s.add_argument("--remote", action="store_true", help="read the item from Steam (needs the Steam client)")
     s.set_defaults(fn=cmd_videos_list)
+    s = videos.add_parser("remove", help="remove videos from the item on Steam, by YouTube id (dry run unless --yes)")
+    s.add_argument("item_dir")
+    s.add_argument("ids", nargs="+", metavar="YOUTUBE_ID", help="ids as `videos list --remote` shows them; after --, if one starts with -")
+    s.add_argument("--yes", action="store_true", help="actually remove them on Steam")
+    s.set_defaults(fn=cmd_videos_remove)
 
     s = sub.add_parser("artwork", help="validation: one private Art item with one image, read back from Steam (dry run unless --yes)")
     s.add_argument("--app-id", type=int, required=True, help="Steam AppID of the game")

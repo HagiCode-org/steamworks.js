@@ -221,10 +221,12 @@ if (command === 'info') {
     if (outOfRange.length > 0) {
       fail(`Steam lists ${before.length} additional preview(s) for item ${item}; there is no index ${outOfRange.join(', ')}`);
     }
-    const names = indexes.map((i) => before[i].originalFilename);
-    const { agreement } = await submit(itemId, { removeAdditionalPreviewIndexes: indexes }, 'remove screenshots');
+    // Videos have no file name, so an entry is told apart by its video id.
+    const key = (p) => p.originalFilename || p.urlOrVideoId;
+    const names = indexes.map((i) => key(before[i]));
+    const { agreement } = await submit(itemId, { removeAdditionalPreviewIndexes: indexes }, 'remove previews');
     process.stdout.write('\n');
-    const after = (await readItem(itemId)).additionalPreviews.map((p) => p.originalFilename);
+    const after = (await readItem(itemId)).additionalPreviews.map(key);
     const still = names.filter((n) => after.includes(n));
     if (agreement) console.log('NEEDS_AGREEMENT');
     if (still.length > 0) {
